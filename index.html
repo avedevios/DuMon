@@ -2,153 +2,1158 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DuMon — KV Pilot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DuMon</title>
     <style>
+      :root {
+        --bg: #0b1220;
+        --surface: #151f32;
+        --surface-2: #0f172a;
+        --border: #26334a;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --green: #10b981;
+        --red: #ef4444;
+        --amber: #f59e0b;
+        --pink: #ec4899;
+        --radius: 16px;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
       body {
         margin: 0;
-        min-height: 100vh;
+        min-height: 100dvh;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: env(safe-area-inset-top) 0.75rem calc(1.5rem + env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: center;
+      }
+      .shell {
+        width: min(560px, 100%);
+        margin-top: 0.75rem;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+      .center { text-align: center; }
+      .hidden { display: none !important; }
+      h1 { margin: 0 0 0.25rem; font-size: 1.5rem; letter-spacing: -0.02em; }
+      h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+      h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: #cbd5e1; }
+      p { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
+
+      /* Profiles & PIN */
+      .profiles {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.9rem;
+        margin-top: 1.25rem;
+      }
+      .profile-btn {
+        background: var(--surface-2);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem 1rem;
+        color: var(--text);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.65rem;
+        transition: border-color 0.15s, transform 0.12s;
+      }
+      .profile-btn:hover, .profile-btn:focus-visible { border-color: var(--primary); outline: none; }
+      .profile-btn:active { transform: scale(0.98); }
+      .avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
         display: grid;
         place-items: center;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #0f172a;
-        color: #f8fafc;
-      }
-      main {
-        width: min(480px, 90vw);
-        padding: 2rem;
-        background: #1e293b;
-        border-radius: 12px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-      }
-      h1 {
-        margin: 0 0 0.25rem;
-        font-size: 1.75rem;
-      }
-      p {
-        margin: 0 0 1.25rem;
-        color: #94a3b8;
-        font-size: 0.95rem;
-      }
-      form {
-        display: flex;
-        gap: 0.5rem;
-        margin-bottom: 1.25rem;
-      }
-      input {
-        flex: 1;
-        padding: 0.6rem 0.75rem;
-        border-radius: 8px;
-        border: 1px solid #334155;
-        background: #0f172a;
-        color: #f8fafc;
-        font-size: 0.95rem;
-      }
-      button {
-        padding: 0.6rem 1rem;
-        border: 0;
-        border-radius: 8px;
-        background: #3b82f6;
+        font-size: 1.8rem;
+        font-weight: 700;
         color: #fff;
+      }
+      .avatar-anton { background: linear-gradient(135deg, #2563eb, #0ea5e9); }
+      .avatar-nastya { background: linear-gradient(135deg, #ec4899, #a855f7); }
+      .profile-name { font-size: 1.05rem; font-weight: 600; }
+
+      .pin-header { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+      .pin-dots { display: flex; justify-content: center; gap: 0.9rem; margin: 1.1rem 0 0.75rem; }
+      .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #64748b; }
+      .dot.filled { background: var(--primary); border-color: var(--primary); }
+      .pin-error { min-height: 1.2rem; font-size: 0.85rem; color: #f87171; margin-bottom: 0.75rem; }
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+        max-width: 280px;
+        margin: 0 auto;
+      }
+      .key {
+        height: 60px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 1.35rem;
         font-weight: 600;
         cursor: pointer;
       }
-      button:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
+      .key:active { background: #1e293b; }
+      .key-muted { font-size: 0.95rem; color: var(--muted); }
+      .shake { animation: shake 0.28s ease-in-out; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
       }
-      ul {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: grid;
-        gap: 0.5rem;
-      }
-      li {
+
+      /* Header & Tabs */
+      .app-header {
         display: flex;
         justify-content: space-between;
-        padding: 0.6rem 0.75rem;
-        border-radius: 8px;
-        background: #0f172a;
-        font-size: 0.9rem;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.9rem;
       }
-      .time {
-        color: #64748b;
-        font-size: 0.8rem;
-      }
-      .status {
-        margin-top: 0.75rem;
+      .user-pill {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
         font-size: 0.85rem;
-        color: #94a3b8;
+        color: #cbd5e1;
+      }
+      .user-dot { width: 10px; height: 10px; border-radius: 50%; }
+      .nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.4rem;
+        margin-bottom: 1rem;
+        background: var(--surface-2);
+        padding: 0.3rem;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+      .nav button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 0.6rem 0.25rem;
+        border-radius: 9px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .nav button.active {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      /* Forms */
+      .type-toggle {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4rem;
+        margin-bottom: 1rem;
+      }
+      .type-btn {
+        padding: 0.7rem 0.4rem;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .type-btn.active-income { background: rgba(16, 185, 129, 0.16); border-color: var(--green); color: #6ee7b7; }
+      .type-btn.active-expense { background: rgba(239, 68, 68, 0.16); border-color: var(--red); color: #fca5a5; }
+      .type-btn.active-advance { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fcd34d; }
+
+      .amount-wrap {
+        position: relative;
+        margin-bottom: 0.9rem;
+      }
+      .amount-currency {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .amount-input {
+        width: 100%;
+        padding: 0.95rem 1rem 0.95rem 2.6rem;
+        font-size: 2rem;
+        font-weight: 700;
+        border-radius: 14px;
+        border: 1.5px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .amount-input:focus { outline: none; border-color: var(--primary); }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+        margin-bottom: 0.75rem;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.75rem;
+      }
+      .field label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+      input, select {
+        width: 100%;
+        padding: 0.75rem 0.8rem;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 1rem;
+      }
+      input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+      .btn-primary {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 0;
+        border-radius: 12px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+      .btn-secondary {
+        padding: 0.5rem 0.8rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface-2);
+        color: #cbd5e1;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .btn-danger {
+        padding: 0.45rem 0.75rem;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        border-radius: 10px;
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+      /* Lists & Cards */
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.55rem;
+        margin-bottom: 1rem;
+      }
+      .stat {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.7rem 0.6rem;
+      }
+      .stat-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.2rem; }
+      .stat-value { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .val-income { color: #6ee7b7; }
+      .val-expense { color: #fca5a5; }
+      .val-advance { color: #fcd34d; }
+
+      .list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+      .tx-item {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.75rem 0.85rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .tx-item.used { opacity: 0.55; }
+      .tx-left { min-width: 0; }
+      .tx-title { font-size: 0.92rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+      .tx-meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+      .tx-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; }
+      .tx-amount { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .tx-actions { display: flex; gap: 0.35rem; }
+      .badge {
+        font-size: 0.68rem;
+        padding: 0.12rem 0.45rem;
+        border-radius: 999px;
+        background: #1e293b;
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+      .badge-used { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+      /* Split & Summary */
+      .split-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 0.9rem;
+        margin-bottom: 1rem;
+      }
+      .split-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        padding: 0.25rem 0;
+      }
+      .split-row.total {
+        border-top: 1px solid var(--border);
+        margin-top: 0.4rem;
+        padding-top: 0.5rem;
+        font-weight: 700;
+        font-size: 0.98rem;
+      }
+      .warn-box {
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        color: #fde68a;
+        border-radius: 10px;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.84rem;
+        margin-bottom: 0.8rem;
+      }
+
+      /* Charts */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin: 0.75rem 0 1rem;
+      }
+      .chart-card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.75rem;
+        text-align: center;
+      }
+      .legend {
+        margin-top: 0.5rem;
+        display: grid;
+        gap: 0.2rem;
+        text-align: left;
+        font-size: 0.75rem;
+        color: #cbd5e1;
+      }
+      .legend-item { display: flex; justify-content: space-between; align-items: center; gap: 0.35rem; }
+      .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 0.35rem; }
+
+      .bars { display: grid; gap: 0.5rem; }
+      .bar-row { font-size: 0.8rem; }
+      .bar-track { height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; gap: 2px; margin-top: 0.2rem; }
+      .bar-in { background: var(--green); height: 100%; }
+      .bar-ex { background: var(--red); height: 100%; }
+
+      .cat-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.35rem 0.65rem;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        font-size: 0.82rem;
+      }
+      .chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 0; font-size: 0.9rem; }
+      .inline-row { display: flex; gap: 0.5rem; }
+      .status { margin-top: 0.6rem; font-size: 0.84rem; color: var(--muted); min-height: 1.1rem; }
+      .divider { border: 0; border-top: 1px solid var(--border); margin: 1rem 0; }
+      @media (max-width: 440px) {
+        .charts-grid { grid-template-columns: 1fr; }
+        .stat-grid { grid-template-columns: repeat(3, 1fr); }
+        .field-grid { grid-template-columns: 1fr; }
       }
     </style>
   </head>
   <body>
-    <main>
-      <h1>DuMon</h1>
-      <p>Vercel + Upstash Redis (KV) pilot.</p>
-      <form id="form">
-        <input id="name" type="text" placeholder="Add pilot item..." maxlength="100" required />
-        <button id="submit" type="submit">Add</button>
-      </form>
-      <ul id="list"></ul>
-      <div class="status" id="status">Loading...</div>
-    </main>
+    <div class="shell">
+      <!-- Loading -->
+      <main class="card center" id="view-loading">
+        <h1>DuMon</h1>
+        <p style="margin-bottom:0;">Loading...</p>
+      </main>
+
+      <!-- Profile Picker -->
+      <main class="card center hidden" id="view-profiles">
+        <h1>Who's using DuMon?</h1>
+        <p>Select your profile to continue.</p>
+        <div class="profiles">
+          <button class="profile-btn" type="button" data-user="anton">
+            <span class="avatar avatar-anton">A</span>
+            <span class="profile-name">Anton</span>
+          </button>
+          <button class="profile-btn" type="button" data-user="nastya">
+            <span class="avatar avatar-nastya">N</span>
+            <span class="profile-name">Nastya</span>
+          </button>
+        </div>
+      </main>
+
+      <!-- PIN Entry -->
+      <main class="card center hidden" id="view-pin">
+        <div class="pin-header">
+          <span class="avatar" id="pin-avatar">A</span>
+          <h1 id="pin-title" style="font-size:1.35rem;">Anton</h1>
+          <p style="margin-bottom:0;">Enter your 4-digit PIN</p>
+        </div>
+        <div class="pin-dots" id="pin-dots">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <div class="pin-error" id="pin-error"></div>
+        <div class="keypad" id="keypad">
+          <button class="key" type="button" data-digit="1">1</button>
+          <button class="key" type="button" data-digit="2">2</button>
+          <button class="key" type="button" data-digit="3">3</button>
+          <button class="key" type="button" data-digit="4">4</button>
+          <button class="key" type="button" data-digit="5">5</button>
+          <button class="key" type="button" data-digit="6">6</button>
+          <button class="key" type="button" data-digit="7">7</button>
+          <button class="key" type="button" data-digit="8">8</button>
+          <button class="key" type="button" data-digit="9">9</button>
+          <button class="key key-muted" type="button" id="pin-back">Back</button>
+          <button class="key" type="button" data-digit="0">0</button>
+          <button class="key key-muted" type="button" id="pin-clear">Del</button>
+        </div>
+      </main>
+
+      <!-- Main App -->
+      <main class="card hidden" id="view-app">
+        <div class="app-header">
+          <h1 style="margin:0;">DuMon</h1>
+          <div class="user-pill">
+            <span class="user-dot" id="active-user-dot"></span>
+            <span id="active-user-label"></span>
+            <button class="btn-secondary" type="button" id="switch-btn">Switch</button>
+          </div>
+        </div>
+
+        <nav class="nav" id="nav">
+          <button type="button" data-tab="entry" class="active">Entry</button>
+          <button type="button" data-tab="summary">Summary</button>
+          <button type="button" data-tab="docs">Docs</button>
+          <button type="button" data-tab="settings">Settings</button>
+        </nav>
+
+        <!-- TAB: ENTRY -->
+        <section id="tab-entry">
+          <div class="type-toggle" id="type-toggle">
+            <button type="button" class="type-btn active-income" data-type="income">Income</button>
+            <button type="button" class="type-btn" data-type="expense">Expense</button>
+            <button type="button" class="type-btn" data-type="advance">Advance</button>
+          </div>
+
+          <form id="tx-form">
+            <div class="amount-wrap">
+              <span class="amount-currency">$</span>
+              <input class="amount-input" id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+            <div class="field-grid">
+              <div class="field" style="margin-bottom:0;">
+                <label for="tx-date">Date</label>
+                <input id="tx-date" type="date" required />
+              </div>
+              <div class="field" style="margin-bottom:0;" id="category-field">
+                <label for="tx-category">Category</label>
+                <select id="tx-category"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tx-desc">Description (optional)</label>
+              <input id="tx-desc" type="text" maxlength="200" placeholder="Notes..." />
+            </div>
+            <div class="inline-row">
+              <button class="btn-primary" id="tx-submit" type="submit">Save Entry</button>
+              <button class="btn-secondary hidden" id="tx-cancel-edit" type="button">Cancel</button>
+            </div>
+          </form>
+
+          <hr class="divider" />
+          <h3>Unused Entries</h3>
+          <ul class="list" id="unused-list"></ul>
+        </section>
+
+        <!-- TAB: SUMMARY -->
+        <section id="tab-summary" class="hidden">
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label">Anton Income</div>
+              <div class="stat-value val-income" id="sum-anton-inc">$0.00</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Nastya Income</div>
+              <div class="stat-value val-income" id="sum-nastya-inc">$0.00</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Expenses</div>
+              <div class="stat-value val-expense" id="sum-expenses">$0.00</div>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label for="split-mode">Split Mode</label>
+              <select id="split-mode">
+                <option value="proportional">Proportional</option>
+                <option value="percentage">Fixed % of Income</option>
+                <option value="min_offset">Minimum Income Offset</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="doc-date">Document Date</label>
+              <input id="doc-date" type="date" required />
+            </div>
+          </div>
+
+          <div class="field hidden" id="pct-field">
+            <label for="split-pct">Shared Percentage (%) — leave blank for exact auto-calc</label>
+            <input id="split-pct" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Auto" />
+          </div>
+
+          <div id="split-warning" class="warn-box hidden"></div>
+          <div class="split-box" id="split-box"></div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Expenses by Category</h3>
+              <div id="chart-expenses"></div>
+            </div>
+            <div class="chart-card">
+              <h3>Income by Category</h3>
+              <div id="chart-income"></div>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="finalize-btn" type="button">Proceed &amp; Finalize Document</button>
+        </section>
+
+        <!-- TAB: DOCS & ANALYTICS -->
+        <section id="tab-docs" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <h2 style="margin:0;">Monthly Documents</h2>
+            <button class="btn-danger hidden" id="rollback-btn" type="button">Rollback Last</button>
+          </div>
+          <div id="trend-box" class="split-box">
+            <h3>Monthly Trend</h3>
+            <div id="trend-bars" class="bars"></div>
+          </div>
+          <ul class="list" id="docs-list"></ul>
+          <div id="doc-detail" class="split-box hidden"></div>
+        </section>
+
+        <!-- TAB: SETTINGS -->
+        <section id="tab-settings" class="hidden">
+          <h2>Income Categories</h2>
+          <div class="cat-chips" id="cats-income"></div>
+          <div class="inline-row" style="margin-bottom:1.25rem;">
+            <input id="add-cat-income" type="text" placeholder="Add income category..." maxlength="60" />
+            <button class="btn-secondary" type="button" id="btn-add-cat-income">Add</button>
+          </div>
+
+          <h2>Expense Categories</h2>
+          <div class="cat-chips" id="cats-expense"></div>
+          <div class="inline-row" style="margin-bottom:1.25rem;">
+            <input id="add-cat-expense" type="text" placeholder="Add expense category..." maxlength="60" />
+            <button class="btn-secondary" type="button" id="btn-add-cat-expense">Add</button>
+          </div>
+
+          <hr class="divider" />
+          <h2>Export / Backup</h2>
+          <div class="inline-row">
+            <button class="btn-secondary" type="button" id="export-json">Export JSON</button>
+            <button class="btn-secondary" type="button" id="export-csv">Export CSV</button>
+          </div>
+        </section>
+
+        <div class="status" id="status"></div>
+      </main>
+    </div>
+
     <script>
-      const listEl = document.getElementById("list");
-      const statusEl = document.getElementById("status");
-      const formEl = document.getElementById("form");
-      const inputEl = document.getElementById("name");
-      const submitEl = document.getElementById("submit");
+      const PROFILES = {
+        anton: { id: "anton", label: "Anton", initial: "A", avatarClass: "avatar-anton", dotColor: "#3b82f6" },
+        nastya: { id: "nastya", label: "Nastya", initial: "N", avatarClass: "avatar-nastya", dotColor: "#ec4899" },
+      };
+      const PALETTE = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4", "#ef4444", "#84cc16"];
 
-      function render(items) {
-        listEl.innerHTML = "";
-        for (const item of items) {
-          const li = document.createElement("li");
-          const name = document.createElement("span");
-          name.textContent = item.name;
-          const time = document.createElement("span");
-          time.className = "time";
-          time.textContent = new Date(item.createdAt).toLocaleTimeString();
-          li.append(name, time);
-          listEl.appendChild(li);
-        }
-        statusEl.textContent = `${items.length} item(s) in KV`;
+      const state = {
+        user: null,
+        selectedProfile: null,
+        pin: "",
+        isSubmittingPin: false,
+        txType: "income",
+        editingId: null,
+        transactions: [],
+        documents: [],
+        categories: { income: ["Salary", "Other"], expense: ["Credit Card", "Other"] },
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const today = () => new Date().toISOString().slice(0, 10);
+      const fmt = (n) => `$${(Number(n) || 0).toFixed(2)}`;
+      const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
+      function setStatus(msg) { $("status").textContent = msg || ""; }
+
+      function showView(name) {
+        ["loading", "profiles", "pin", "app"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== name));
       }
 
-      async function load() {
-        try {
-          const res = await fetch("/api/items");
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          render(data.items || []);
-        } catch (err) {
-          statusEl.textContent = `Error: ${err.message}`;
-        }
+      function showTab(name) {
+        document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+        ["entry", "summary", "docs", "settings"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== name));
+        if (name === "summary") renderSummary();
+        if (name === "docs") renderDocs();
+        if (name === "settings") renderCategories();
       }
 
-      formEl.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const name = inputEl.value.trim();
-        if (!name) return;
-        submitEl.disabled = true;
+      function updateDots() {
+        $("pin-dots").querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("filled", i < state.pin.length));
+      }
+
+      function openPinView(userId) {
+        state.selectedProfile = PROFILES[userId];
+        if (!state.selectedProfile) return;
+        state.pin = "";
+        $("pin-error").textContent = "";
+        $("pin-avatar").className = `avatar ${state.selectedProfile.avatarClass}`;
+        $("pin-avatar").textContent = state.selectedProfile.initial;
+        $("pin-title").textContent = state.selectedProfile.label;
+        updateDots();
+        showView("pin");
+      }
+
+      async function submitPin() {
+        if (!state.selectedProfile || state.pin.length !== 4 || state.isSubmittingPin) return;
+        state.isSubmittingPin = true;
         try {
-          const res = await fetch("/api/items", {
+          const res = await fetch("/api/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name }),
+            body: JSON.stringify({ user: state.selectedProfile.id, pin: state.pin }),
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          inputEl.value = "";
-          await load();
-        } catch (err) {
-          statusEl.textContent = `Error: ${err.message}`;
+          if (res.ok) {
+            const data = await res.json();
+            state.pin = "";
+            await openApp(data.user);
+            return;
+          }
+          const err = await res.json().catch(() => ({}));
+          $("pin-error").textContent = err.error || "Invalid PIN";
+          $("pin-dots").classList.remove("shake");
+          void $("pin-dots").offsetWidth;
+          $("pin-dots").classList.add("shake");
+        } catch {
+          $("pin-error").textContent = "Network error";
         } finally {
-          submitEl.disabled = false;
+          state.pin = "";
+          updateDots();
+          state.isSubmittingPin = false;
         }
+      }
+
+      async function openApp(user) {
+        state.user = user;
+        const p = PROFILES[user.id] || { label: user.label, dotColor: "#3b82f6" };
+        $("active-user-dot").style.background = p.dotColor;
+        $("active-user-label").textContent = p.label;
+        $("tx-date").value = today();
+        $("doc-date").value = today();
+        showView("app");
+        await loadAll();
+      }
+
+      async function api(url, opts = {}) {
+        const res = await fetch(url, opts);
+        if (res.status === 401) {
+          showView("profiles");
+          throw new Error("Unauthorized");
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        return data;
+      }
+
+      async function loadAll() {
+        try {
+          const [txData, docData, catData] = await Promise.all([
+            api("/api/transactions"),
+            api("/api/documents"),
+            api("/api/categories"),
+          ]);
+          state.transactions = txData.transactions || [];
+          state.documents = docData.documents || [];
+          state.categories = catData.categories || { income: ["Salary", "Other"], expense: ["Credit Card", "Other"] };
+          syncCategorySelect();
+          renderUnused();
+          renderSummary();
+          renderDocs();
+          renderCategories();
+          setStatus(`${state.transactions.filter((t) => !t.used).length} unused entry(s)`);
+        } catch (err) {
+          if (err.message !== "Unauthorized") setStatus(`Error: ${err.message}`);
+        }
+      }
+
+      function setTxType(type) {
+        state.txType = type;
+        document.querySelectorAll("#type-toggle .type-btn").forEach((b) => {
+          b.className = "type-btn";
+          if (b.dataset.type === type) b.classList.add(`active-${type}`);
+        });
+        $("category-field").classList.toggle("hidden", type === "advance");
+        syncCategorySelect();
+      }
+
+      function syncCategorySelect(selected) {
+        const sel = $("tx-category");
+        const list = state.txType === "expense" ? state.categories.expense : state.categories.income;
+        sel.innerHTML = "";
+        for (const c of list) {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          if (selected && selected === c) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      }
+
+      function renderUnused() {
+        const list = $("unused-list");
+        list.innerHTML = "";
+        const unused = state.transactions.filter((t) => !t.used);
+        if (!unused.length) {
+          list.innerHTML = `<li class="tx-item"><span class="tx-meta">No unused entries yet.</span></li>`;
+          return;
+        }
+        for (const t of unused) {
+          const li = document.createElement("li");
+          li.className = "tx-item";
+          const owner = t.type === "expense" ? "Shared" : (PROFILES[t.user]?.label || t.user);
+          const colorClass = t.type === "income" ? "val-income" : t.type === "expense" ? "val-expense" : "val-advance";
+          const left = document.createElement("div");
+          left.className = "tx-left";
+          left.innerHTML = `<div class="tx-title"><span class="badge">${t.type}</span><span>${escapeHtml(t.category || "")}</span></div>
+            <div class="tx-meta">${escapeHtml(owner)} · ${escapeHtml(t.date)}${t.description ? " · " + escapeHtml(t.description) : ""}</div>`;
+          const right = document.createElement("div");
+          right.className = "tx-right";
+          right.innerHTML = `<div class="tx-amount ${colorClass}">${t.type === "income" ? "+" : "-"}${fmt(t.amount)}</div>`;
+          const actions = document.createElement("div");
+          actions.className = "tx-actions";
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn-secondary";
+          editBtn.textContent = "Edit";
+          editBtn.onclick = () => startEdit(t);
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-danger";
+          delBtn.textContent = "Del";
+          delBtn.onclick = () => deleteTx(t.id);
+          actions.append(editBtn, delBtn);
+          right.appendChild(actions);
+          li.append(left, right);
+          list.appendChild(li);
+        }
+      }
+
+      function startEdit(t) {
+        state.editingId = t.id;
+        setTxType(t.type);
+        $("tx-amount").value = t.amount;
+        $("tx-date").value = t.date;
+        $("tx-desc").value = t.description || "";
+        syncCategorySelect(t.category);
+        $("tx-submit").textContent = "Update Entry";
+        $("tx-cancel-edit").classList.remove("hidden");
+        showTab("entry");
+      }
+
+      function cancelEdit() {
+        state.editingId = null;
+        $("tx-form").reset();
+        $("tx-date").value = today();
+        $("tx-submit").textContent = "Save Entry";
+        $("tx-cancel-edit").classList.add("hidden");
+        setTxType(state.txType);
+      }
+
+      async function deleteTx(id) {
+        try {
+          await api(`/api/transactions?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+          await loadAll();
+        } catch (err) {
+          setStatus(`Error: ${err.message}`);
+        }
+      }
+
+      function computeClientSplit() {
+        const unused = state.transactions.filter((t) => !t.used);
+        const sum = (fn) => round2(unused.filter(fn).reduce((a, t) => a + Number(t.amount || 0), 0));
+        const antonIncome = sum((t) => t.type === "income" && t.user === "anton");
+        const nastyaIncome = sum((t) => t.type === "income" && t.user === "nastya");
+        const antonAdvances = sum((t) => t.type === "advance" && t.user === "anton");
+        const nastyaAdvances = sum((t) => t.type === "advance" && t.user === "nastya");
+        const totalExpenses = sum((t) => t.type === "expense");
+        const totalIncome = round2(antonIncome + nastyaIncome);
+        const splitMode = $("split-mode").value;
+        const pctRaw = $("split-pct").value.trim();
+
+        let antonShare = 0, nastyaShare = 0, effectivePercent = null, warning = null;
+        if (splitMode === "proportional") {
+          if (totalIncome <= 0) warning = "Total income is 0; proportional split cannot divide by zero.";
+          else {
+            antonShare = round2(totalExpenses * (antonIncome / totalIncome));
+            nastyaShare = round2(totalExpenses - antonShare);
+          }
+        } else if (splitMode === "percentage") {
+          if (totalIncome <= 0) warning = "Total income is 0; percentage split requires positive income.";
+          else {
+            const pct = pctRaw !== "" && Number.isFinite(Number(pctRaw)) ? Number(pctRaw) : (totalExpenses / totalIncome) * 100;
+            effectivePercent = Math.round(pct * 10000) / 10000;
+            antonShare = round2(antonIncome * (pct / 100));
+            nastyaShare = round2(nastyaIncome * (pct / 100));
+          }
+        } else if (splitMode === "min_offset") {
+          if (antonIncome >= nastyaIncome) {
+            antonShare = round2(antonIncome - nastyaIncome);
+            nastyaShare = 0;
+          } else {
+            antonShare = 0;
+            nastyaShare = round2(nastyaIncome - antonIncome);
+          }
+        }
+        const combinedContribution = round2(antonShare + nastyaShare);
+        const difference = round2(combinedContribution - totalExpenses);
+        if (!warning && totalExpenses > totalIncome) warning = "Total expenses exceed combined income.";
+
+        const incomeByCategory = {};
+        const expenseByCategory = {};
+        for (const t of unused) {
+          const cat = t.category || "Other";
+          if (t.type === "income") incomeByCategory[cat] = round2((incomeByCategory[cat] || 0) + Number(t.amount));
+          if (t.type === "expense") expenseByCategory[cat] = round2((expenseByCategory[cat] || 0) + Number(t.amount));
+        }
+
+        return {
+          unusedCount: unused.length,
+          antonIncome, nastyaIncome, totalIncome,
+          antonAdvances, nastyaAdvances, totalExpenses,
+          splitMode, effectivePercent, antonShare, nastyaShare,
+          combinedContribution, difference,
+          antonFinalPay: round2(antonShare - antonAdvances),
+          nastyaFinalPay: round2(nastyaShare - nastyaAdvances),
+          warning, incomeByCategory, expenseByCategory,
+        };
+      }
+
+      function renderSummary() {
+        const s = computeClientSplit();
+        $("sum-anton-inc").textContent = fmt(s.antonIncome);
+        $("sum-nastya-inc").textContent = fmt(s.nastyaIncome);
+        $("sum-expenses").textContent = fmt(s.totalExpenses);
+        $("pct-field").classList.toggle("hidden", s.splitMode !== "percentage");
+
+        const warnEl = $("split-warning");
+        warnEl.classList.toggle("hidden", !s.warning);
+        warnEl.textContent = s.warning || "";
+
+        const pctLine = s.splitMode === "percentage" && s.effectivePercent !== null
+          ? `<div class="split-row"><span>Applied %</span><strong>${s.effectivePercent}%</strong></div>`
+          : "";
+
+        $("split-box").innerHTML = `
+          ${pctLine}
+          <div class="split-row"><span>Anton share (gross)</span><span>${fmt(s.antonShare)}</span></div>
+          <div class="split-row"><span>Anton advances</span><span class="val-advance">-${fmt(s.antonAdvances)}</span></div>
+          <div class="split-row total"><span>Anton final pay</span><span class="val-income">${fmt(s.antonFinalPay)}</span></div>
+          <div class="split-row" style="margin-top:0.5rem;"><span>Nastya share (gross)</span><span>${fmt(s.nastyaShare)}</span></div>
+          <div class="split-row"><span>Nastya advances</span><span class="val-advance">-${fmt(s.nastyaAdvances)}</span></div>
+          <div class="split-row total"><span>Nastya final pay</span><span class="val-income">${fmt(s.nastyaFinalPay)}</span></div>
+          <div class="split-row" style="margin-top:0.5rem;"><span>Combined contribution</span><span>${fmt(s.combinedContribution)}</span></div>
+          <div class="split-row"><span>Diff vs expenses</span><span>${s.difference >= 0 ? "+" : ""}${fmt(s.difference)}</span></div>
+        `;
+        $("finalize-btn").disabled = s.unusedCount === 0;
+        renderPieChart($("chart-expenses"), s.expenseByCategory);
+        renderPieChart($("chart-income"), s.incomeByCategory);
+      }
+
+      function renderPieChart(container, map) {
+        const entries = Object.entries(map || {}).filter(([, v]) => v > 0);
+        const total = entries.reduce((a, [, v]) => a + v, 0);
+        if (!entries.length || total <= 0) {
+          container.innerHTML = `<p style="margin:0.5rem 0;font-size:0.8rem;">No data</p>`;
+          return;
+        }
+        let cum = 0;
+        const r = 42, cx = 50, cy = 50;
+        const slices = entries.map(([label, val], idx) => {
+          const frac = val / total;
+          const color = PALETTE[idx % PALETTE.length];
+          if (frac >= 0.9999) {
+            return { svg: `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" />`, label, val, color, pct: 100 };
+          }
+          const a1 = cum * 2 * Math.PI - Math.PI / 2;
+          cum += frac;
+          const a2 = cum * 2 * Math.PI - Math.PI / 2;
+          const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+          const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+          const large = frac > 0.5 ? 1 : 0;
+          return {
+            svg: `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${color}" />`,
+            label, val, color, pct: Math.round(frac * 100),
+          };
+        });
+        container.innerHTML = `
+          <svg viewBox="0 0 100 100" width="120" height="120" aria-label="Pie chart">
+            ${slices.map((s) => s.svg).join("")}
+          </svg>
+          <div class="legend">
+            ${slices.map((s) => `<div class="legend-item"><span><span class="swatch" style="background:${s.color}"></span>${escapeHtml(s.label)}</span><strong>${s.pct}%</strong></div>`).join("")}
+          </div>
+        `;
+      }
+
+      function renderDocs() {
+        $("rollback-btn").classList.toggle("hidden", state.documents.length === 0);
+        const bars = $("trend-bars");
+        if (!state.documents.length) {
+          bars.innerHTML = `<p style="margin:0;font-size:0.82rem;">Finalize a document to see monthly trends.</p>`;
+        } else {
+          const max = Math.max(...state.documents.map((d) => Math.max(d.totalIncome || 0, d.totalExpenses || 0, 1)));
+          bars.innerHTML = state.documents.slice(0, 6).map((d) => {
+            const inW = Math.round(((d.totalIncome || 0) / max) * 100);
+            const exW = Math.round(((d.totalExpenses || 0) / max) * 100);
+            return `<div class="bar-row">
+              <div style="display:flex;justify-content:space-between;"><span>${escapeHtml(d.date)}</span><span>+${fmt(d.totalIncome)} / -${fmt(d.totalExpenses)}</span></div>
+              <div class="bar-track"><div class="bar-in" style="width:${inW}%"></div><div class="bar-ex" style="width:${exW}%"></div></div>
+            </div>`;
+          }).join("");
+        }
+
+        const list = $("docs-list");
+        list.innerHTML = "";
+        for (const d of state.documents) {
+          const li = document.createElement("li");
+          li.className = "tx-item";
+          li.style.cursor = "pointer";
+          li.innerHTML = `<div class="tx-left">
+              <div class="tx-title">${escapeHtml(d.date)} <span class="badge">${escapeHtml(d.splitMode)}</span></div>
+              <div class="tx-meta">Anton: ${fmt(d.antonFinalPay)} · Nastya: ${fmt(d.nastyaFinalPay)}</div>
+            </div>
+            <div class="tx-right"><div class="tx-amount">${fmt(d.totalExpenses)}</div></div>`;
+          li.onclick = () => showDocDetail(d);
+          list.appendChild(li);
+        }
+      }
+
+      function showDocDetail(d) {
+        const box = $("doc-detail");
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <h3>Document ${escapeHtml(d.date)} (${escapeHtml(d.splitMode)})</h3>
+          <div class="split-row"><span>Anton income / adv</span><span>${fmt(d.antonIncome)} / -${fmt(d.antonAdvances)}</span></div>
+          <div class="split-row"><span>Nastya income / adv</span><span>${fmt(d.nastyaIncome)} / -${fmt(d.nastyaAdvances)}</span></div>
+          <div class="split-row"><span>Total expenses</span><span class="val-expense">${fmt(d.totalExpenses)}</span></div>
+          <div class="split-row total"><span>Anton / Nastya final pay</span><span>${fmt(d.antonFinalPay)} / ${fmt(d.nastyaFinalPay)}</span></div>
+          <div class="charts-grid">
+            <div class="chart-card"><h3>Expenses</h3><div id="det-exp"></div></div>
+            <div class="chart-card"><h3>Income</h3><div id="det-inc"></div></div>
+          </div>
+        `;
+        renderPieChart($("det-exp"), d.expenseByCategory);
+        renderPieChart($("det-inc"), d.incomeByCategory);
+      }
+
+      function renderCategories() {
+        for (const kind of ["income", "expense"]) {
+          const wrap = $(`cats-${kind}`);
+          wrap.innerHTML = "";
+          for (const cat of state.categories[kind]) {
+            const chip = document.createElement("span");
+            chip.className = "chip";
+            chip.textContent = cat + " ";
+            if (state.categories[kind].length > 1) {
+              const del = document.createElement("button");
+              del.textContent = "×";
+              del.onclick = () => saveCategories(kind, state.categories[kind].filter((c) => c !== cat));
+              chip.appendChild(del);
+            }
+            wrap.appendChild(chip);
+          }
+        }
+      }
+
+      async function saveCategories(kind, nextList) {
+        try {
+          const payload = { ...state.categories, [kind]: nextList };
+          const data = await api("/api/categories", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          state.categories = data.categories;
+          renderCategories();
+          syncCategorySelect();
+        } catch (err) {
+          setStatus(`Error: ${err.message}`);
+        }
+      }
+
+      function downloadFile(name, content, mime) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+        a.download = name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // Wire events
+      document.querySelectorAll("[data-user]").forEach((b) => b.onclick = () => openPinView(b.dataset.user));
+      $("keypad").onclick = (e) => {
+        const b = e.target.closest("[data-digit]");
+        if (!b || state.isSubmittingPin || state.pin.length >= 4) return;
+        state.pin += b.dataset.digit;
+        updateDots();
+        if (state.pin.length === 4) submitPin();
+      };
+      $("pin-clear").onclick = () => { state.pin = state.pin.slice(0, -1); updateDots(); };
+      $("pin-back").onclick = () => { state.pin = ""; showView("profiles"); };
+      $("switch-btn").onclick = async () => { await fetch("/api/logout", { method: "POST" }).catch(() => {}); showView("profiles"); };
+      document.querySelectorAll("#nav button").forEach((b) => b.onclick = () => showTab(b.dataset.tab));
+      document.querySelectorAll("#type-toggle .type-btn").forEach((b) => b.onclick = () => setTxType(b.dataset.type));
+      $("tx-cancel-edit").onclick = cancelEdit;
+      $("split-mode").onchange = renderSummary;
+      $("split-pct").oninput = renderSummary;
+
+      $("tx-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const payload = {
+          type: state.txType,
+          date: $("tx-date").value,
+          amount: Number($("tx-amount").value),
+          category: state.txType === "advance" ? "Advance" : $("tx-category").value,
+          description: $("tx-desc").value.trim(),
+        };
+        try {
+          if (state.editingId) {
+            await api("/api/transactions", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: state.editingId, ...payload }),
+            });
+          } else {
+            await api("/api/transactions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+          }
+          cancelEdit();
+          await loadAll();
+        } catch (err) {
+          setStatus(`Error: ${err.message}`);
+        }
+      };
+
+      $("finalize-btn").onclick = async () => {
+        const pct = $("split-pct").value.trim();
+        try {
+          await api("/api/documents", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              date: $("doc-date").value || today(),
+              splitMode: $("split-mode").value,
+              percentage: pct !== "" ? Number(pct) : undefined,
+            }),
+          });
+          await loadAll();
+          showTab("docs");
+        } catch (err) {
+          setStatus(`Error: ${err.message}`);
+        }
+      };
+
+      $("rollback-btn").onclick = async () => {
+        try {
+          await api("/api/documents", { method: "DELETE" });
+          $("doc-detail").classList.add("hidden");
+          await loadAll();
+        } catch (err) {
+          setStatus(`Error: ${err.message}`);
+        }
+      };
+
+      $("btn-add-cat-income").onclick = () => {
+        const v = $("add-cat-income").value.trim();
+        if (!v) return;
+        $("add-cat-income").value = "";
+        saveCategories("income", [...state.categories.income, v]);
+      };
+      $("btn-add-cat-expense").onclick = () => {
+        const v = $("add-cat-expense").value.trim();
+        if (!v) return;
+        $("add-cat-expense").value = "";
+        saveCategories("expense", [...state.categories.expense, v]);
+      };
+      $("export-json").onclick = () => downloadFile("dumon-backup.json", JSON.stringify({ transactions: state.transactions, documents: state.documents, categories: state.categories }, null, 2), "application/json");
+      $("export-csv").onclick = () => {
+        const header = "id,type,user,date,amount,category,description,used,documentId";
+        const rows = state.transactions.map((t) => [t.id, t.type, t.user || "", t.date, t.amount, `"${(t.category || "").replace(/"/g, '""')}"`, `"${(t.description || "").replace(/"/g, '""')}"`, t.used, t.documentId || ""].join(","));
+        downloadFile("dumon-transactions.csv", [header, ...rows].join("\n"), "text/csv");
+      };
+
+      document.addEventListener("keydown", (e) => {
+        if ($("view-pin").classList.contains("hidden")) return;
+        if (/^\d$/.test(e.key) && state.pin.length < 4) { state.pin += e.key; updateDots(); if (state.pin.length === 4) submitPin(); }
+        else if (e.key === "Backspace") { state.pin = state.pin.slice(0, -1); updateDots(); }
+        else if (e.key === "Escape") { state.pin = ""; showView("profiles"); }
       });
 
-      load();
+      (async function init() {
+        try {
+          const res = await fetch("/api/me");
+          if (res.ok) {
+            const data = await res.json();
+            await openApp(data.user);
+            return;
+          }
+        } catch {}
+        showView("profiles");
+      })();
     </script>
   </body>
 </html>
