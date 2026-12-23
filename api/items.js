@@ -1,4 +1,5 @@
 import { Redis } from "@upstash/redis";
+import { getSessionUser } from "./_auth.js";
 
 const ITEMS_KEY = "pilot:items";
 
@@ -12,6 +13,11 @@ function getRedis() {
 }
 
 export default async function handler(req, res) {
+  const user = getSessionUser(req);
+  if (!user) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
   try {
     const redis = getRedis();
 
@@ -31,6 +37,8 @@ export default async function handler(req, res) {
       const item = {
         id: Date.now().toString(36),
         name,
+        author: user.id,
+        authorLabel: user.label,
         createdAt: new Date().toISOString(),
       };
       await redis.lpush(ITEMS_KEY, JSON.stringify(item));
