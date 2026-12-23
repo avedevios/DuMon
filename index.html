@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DuMon — Pilot</title>
+    <title>DuMon — KV Pilot</title>
     <style>
       body {
         margin: 0;
@@ -15,15 +15,70 @@
         color: #f8fafc;
       }
       main {
-        text-align: center;
+        width: min(480px, 90vw);
         padding: 2rem;
+        background: #1e293b;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
       }
       h1 {
-        margin: 0 0 0.5rem;
-        font-size: 2.25rem;
+        margin: 0 0 0.25rem;
+        font-size: 1.75rem;
       }
       p {
+        margin: 0 0 1.25rem;
+        color: #94a3b8;
+        font-size: 0.95rem;
+      }
+      form {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+      }
+      input {
+        flex: 1;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 0.95rem;
+      }
+      button {
+        padding: 0.6rem 1rem;
+        border: 0;
+        border-radius: 8px;
+        background: #3b82f6;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
         margin: 0;
+        display: grid;
+        gap: 0.5rem;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        background: #0f172a;
+        font-size: 0.9rem;
+      }
+      .time {
+        color: #64748b;
+        font-size: 0.8rem;
+      }
+      .status {
+        margin-top: 0.75rem;
+        font-size: 0.85rem;
         color: #94a3b8;
       }
     </style>
@@ -31,7 +86,69 @@
   <body>
     <main>
       <h1>DuMon</h1>
-      <p>Vercel deployment pilot is live.</p>
+      <p>Vercel + Upstash Redis (KV) pilot.</p>
+      <form id="form">
+        <input id="name" type="text" placeholder="Add pilot item..." maxlength="100" required />
+        <button id="submit" type="submit">Add</button>
+      </form>
+      <ul id="list"></ul>
+      <div class="status" id="status">Loading...</div>
     </main>
+    <script>
+      const listEl = document.getElementById("list");
+      const statusEl = document.getElementById("status");
+      const formEl = document.getElementById("form");
+      const inputEl = document.getElementById("name");
+      const submitEl = document.getElementById("submit");
+
+      function render(items) {
+        listEl.innerHTML = "";
+        for (const item of items) {
+          const li = document.createElement("li");
+          const name = document.createElement("span");
+          name.textContent = item.name;
+          const time = document.createElement("span");
+          time.className = "time";
+          time.textContent = new Date(item.createdAt).toLocaleTimeString();
+          li.append(name, time);
+          listEl.appendChild(li);
+        }
+        statusEl.textContent = `${items.length} item(s) in KV`;
+      }
+
+      async function load() {
+        try {
+          const res = await fetch("/api/items");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          render(data.items || []);
+        } catch (err) {
+          statusEl.textContent = `Error: ${err.message}`;
+        }
+      }
+
+      formEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = inputEl.value.trim();
+        if (!name) return;
+        submitEl.disabled = true;
+        try {
+          const res = await fetch("/api/items", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          inputEl.value = "";
+          await load();
+        } catch (err) {
+          statusEl.textContent = `Error: ${err.message}`;
+        } finally {
+          submitEl.disabled = false;
+        }
+      });
+
+      load();
+    </script>
   </body>
 </html>
