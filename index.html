@@ -286,6 +286,16 @@
         font-size: 1rem;
       }
       input:focus, select:focus { outline: none; border-color: var(--primary); }
+      input[type="date"] {
+        -webkit-appearance: none;
+        appearance: none;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 2.9rem;
+        line-height: 1.25;
+      }
 
       .btn-primary {
         width: 100%;
@@ -332,10 +342,11 @@
         background: var(--surface-2);
         border: 1px solid var(--border);
         border-radius: 12px;
-        padding: 0.7rem 0.6rem;
+        padding: 0.65rem 0.5rem;
+        min-width: 0;
       }
       .stat-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.2rem; }
-      .stat-value { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .stat-value { font-size: clamp(0.84rem, 3.6vw, 1rem); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .val-income { color: var(--green-text); }
       .val-expense { color: var(--red-text); }
       .val-advance { color: var(--amber-text); }
@@ -1004,7 +1015,8 @@
           <div class="split-row"><span>Anton income / adv</span><span>${fmt(d.antonIncome)} / -${fmt(d.antonAdvances)}</span></div>
           <div class="split-row"><span>Nastya income / adv</span><span>${fmt(d.nastyaIncome)} / -${fmt(d.nastyaAdvances)}</span></div>
           <div class="split-row"><span>Total expenses</span><span class="val-expense">${fmt(d.totalExpenses)}</span></div>
-          <div class="split-row total"><span>Anton / Nastya final pay</span><span>${fmt(d.antonFinalPay)} / ${fmt(d.nastyaFinalPay)}</span></div>
+          <div class="split-row"><span>Anton final pay</span><span class="val-income">${fmt(d.antonFinalPay)}</span></div>
+          <div class="split-row"><span>Nastya final pay</span><span class="val-income">${fmt(d.nastyaFinalPay)}</span></div>
           <div class="charts-grid">
             <div class="chart-card"><h3>Expenses</h3><div id="det-exp"></div></div>
             <div class="chart-card"><h3>Income</h3><div id="det-inc"></div></div>
