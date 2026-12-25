@@ -85,6 +85,9 @@ async function assertNoOverflow(page, label) {
     }
     const card = document.querySelector("#view-app:not(.hidden), #view-profiles:not(.hidden)");
     if (card) {
+      if (card.scrollWidth > card.clientWidth + 1) {
+        problems.push(`Card horizontal scroll: scrollWidth=${card.scrollWidth} > clientWidth=${card.clientWidth}`);
+      }
       const cardRect = card.getBoundingClientRect();
       const els = card.querySelectorAll("input, select, button, .segmented, .stat, .tx-item, .chart-card");
       for (const el of els) {
@@ -99,6 +102,18 @@ async function assertNoOverflow(page, label) {
         }
         if ((el.tagName === "INPUT" || el.tagName === "SELECT") && r.width < 80) {
           problems.push(`Too narrow control: <${el.tagName.toLowerCase()} id="${el.id}"> width=${r.width.toFixed(1)}`);
+        }
+        if (el.tagName === "INPUT" || el.tagName === "SELECT") {
+          const parent = el.closest(".field");
+          if (parent) {
+            const pr = parent.getBoundingClientRect();
+            if (Math.abs(r.width - pr.width) > 2) {
+              problems.push(`Width mismatch vs .field: <${el.tagName.toLowerCase()} id="${el.id}"> width=${r.width.toFixed(1)} vs parent=${pr.width.toFixed(1)}`);
+            }
+            if (r.right > pr.right + 1 || r.left < pr.left - 1) {
+              problems.push(`Escapes .field bounds: <${el.tagName.toLowerCase()} id="${el.id}"> [${r.left.toFixed(1)}, ${r.right.toFixed(1)}] vs [${pr.left.toFixed(1)}, ${pr.right.toFixed(1)}]`);
+            }
+          }
         }
       }
     }
