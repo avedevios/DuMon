@@ -9,16 +9,71 @@
         --bg: #0b1220;
         --surface: #151f32;
         --surface-2: #0f172a;
+        --surface-3: #1e293b;
         --border: #26334a;
         --text: #f8fafc;
+        --text-soft: #cbd5e1;
         --muted: #94a3b8;
         --primary: #3b82f6;
         --primary-hover: #2563eb;
         --green: #10b981;
+        --green-text: #6ee7b7;
         --red: #ef4444;
+        --red-text: #fca5a5;
         --amber: #f59e0b;
+        --amber-text: #fcd34d;
+        --warn-bg: rgba(245, 158, 11, 0.14);
+        --warn-text: #fde68a;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
         --pink: #ec4899;
         --radius: 16px;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: light) {
+        :root[data-theme="auto"] {
+          --bg: #f1f5f9;
+          --surface: #ffffff;
+          --surface-2: #f8fafc;
+          --surface-3: #e2e8f0;
+          --border: #cbd5e1;
+          --text: #0f172a;
+          --text-soft: #334155;
+          --muted: #64748b;
+          --primary: #2563eb;
+          --primary-hover: #1d4ed8;
+          --green: #059669;
+          --green-text: #047857;
+          --red: #dc2626;
+          --red-text: #b91c1c;
+          --amber: #d97706;
+          --amber-text: #b45309;
+          --warn-bg: rgba(245, 158, 11, 0.12);
+          --warn-text: #92400e;
+          --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+          color-scheme: light;
+        }
+      }
+      :root[data-theme="light"] {
+        --bg: #f1f5f9;
+        --surface: #ffffff;
+        --surface-2: #f8fafc;
+        --surface-3: #e2e8f0;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --text-soft: #334155;
+        --muted: #64748b;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --green: #059669;
+        --green-text: #047857;
+        --red: #dc2626;
+        --red-text: #b91c1c;
+        --amber: #d97706;
+        --amber-text: #b45309;
+        --warn-bg: rgba(245, 158, 11, 0.12);
+        --warn-text: #92400e;
+        --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+        color-scheme: light;
       }
       * {
         box-sizing: border-box;
@@ -43,16 +98,16 @@
         border: 1px solid var(--border);
         border-radius: var(--radius);
         padding: 1.25rem;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        box-shadow: var(--shadow);
       }
       .center { text-align: center; }
       .hidden { display: none !important; }
       h1 { margin: 0 0 0.25rem; font-size: 1.5rem; letter-spacing: -0.02em; }
       h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
-      h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: #cbd5e1; }
+      h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--text-soft); }
       p { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
 
-      /* Profiles & PIN */
+      /* Profiles */
       .profiles {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
@@ -88,35 +143,34 @@
       .avatar-nastya { background: linear-gradient(135deg, #ec4899, #a855f7); }
       .profile-name { font-size: 1.05rem; font-weight: 600; }
 
-      .pin-header { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
-      .pin-dots { display: flex; justify-content: center; gap: 0.9rem; margin: 1.1rem 0 0.75rem; }
-      .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #64748b; }
-      .dot.filled { background: var(--primary); border-color: var(--primary); }
-      .pin-error { min-height: 1.2rem; font-size: 0.85rem; color: #f87171; margin-bottom: 0.75rem; }
-      .keypad {
+      /* Segmented control */
+      .segmented {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 0.6rem;
-        max-width: 280px;
-        margin: 0 auto;
-      }
-      .key {
-        height: 60px;
-        border-radius: 14px;
-        border: 1px solid var(--border);
+        gap: 0.3rem;
         background: var(--surface-2);
-        color: var(--text);
-        font-size: 1.35rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.25rem;
+      }
+      .segmented button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 0.58rem 0.35rem;
+        border-radius: 9px;
+        font-size: 0.82rem;
         font-weight: 600;
         cursor: pointer;
+        transition: background 0.15s, color 0.15s;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
-      .key:active { background: #1e293b; }
-      .key-muted { font-size: 0.95rem; color: var(--muted); }
-      .shake { animation: shake 0.28s ease-in-out; }
-      @keyframes shake {
-        0%, 100% { transform: translateX(0); }
-        25% { transform: translateX(-8px); }
-        75% { transform: translateX(8px); }
+      .segmented button.active {
+        background: var(--primary);
+        color: #fff;
       }
 
       /* Header & Tabs */
@@ -132,7 +186,7 @@
         align-items: center;
         gap: 0.5rem;
         font-size: 0.85rem;
-        color: #cbd5e1;
+        color: var(--text-soft);
       }
       .user-dot { width: 10px; height: 10px; border-radius: 50%; }
       .nav {
@@ -177,9 +231,9 @@
         font-weight: 600;
         cursor: pointer;
       }
-      .type-btn.active-income { background: rgba(16, 185, 129, 0.16); border-color: var(--green); color: #6ee7b7; }
-      .type-btn.active-expense { background: rgba(239, 68, 68, 0.16); border-color: var(--red); color: #fca5a5; }
-      .type-btn.active-advance { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fcd34d; }
+      .type-btn.active-income { background: rgba(16, 185, 129, 0.16); border-color: var(--green); color: var(--green-text); }
+      .type-btn.active-expense { background: rgba(239, 68, 68, 0.16); border-color: var(--red); color: var(--red-text); }
+      .type-btn.active-advance { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: var(--amber-text); }
 
       .amount-wrap {
         position: relative;
@@ -218,10 +272,12 @@
         flex-direction: column;
         gap: 0.3rem;
         margin-bottom: 0.75rem;
+        min-width: 0;
       }
       .field label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
       input, select {
         width: 100%;
+        min-width: 0;
         padding: 0.75rem 0.8rem;
         border-radius: 12px;
         border: 1px solid var(--border);
@@ -248,7 +304,7 @@
         border: 1px solid var(--border);
         border-radius: 10px;
         background: var(--surface-2);
-        color: #cbd5e1;
+        color: var(--text-soft);
         font-size: 0.85rem;
         font-weight: 500;
         cursor: pointer;
@@ -258,7 +314,7 @@
         border: 1px solid rgba(239, 68, 68, 0.4);
         border-radius: 10px;
         background: rgba(239, 68, 68, 0.12);
-        color: #fca5a5;
+        color: var(--red-text);
         font-size: 0.82rem;
         font-weight: 600;
         cursor: pointer;
@@ -280,9 +336,9 @@
       }
       .stat-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.2rem; }
       .stat-value { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-      .val-income { color: #6ee7b7; }
-      .val-expense { color: #fca5a5; }
-      .val-advance { color: #fcd34d; }
+      .val-income { color: var(--green-text); }
+      .val-expense { color: var(--red-text); }
+      .val-advance { color: var(--amber-text); }
 
       .list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
       .tx-item {
@@ -306,11 +362,11 @@
         font-size: 0.68rem;
         padding: 0.12rem 0.45rem;
         border-radius: 999px;
-        background: #1e293b;
-        color: #cbd5e1;
+        background: var(--surface-3);
+        color: var(--text-soft);
         font-weight: 600;
       }
-      .badge-used { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+      .badge-used { background: rgba(148, 163, 184, 0.2); color: var(--text-soft); }
 
       /* Split & Summary */
       .split-box {
@@ -334,9 +390,9 @@
         font-size: 0.98rem;
       }
       .warn-box {
-        background: rgba(245, 158, 11, 0.14);
+        background: var(--warn-bg);
         border: 1px solid rgba(245, 158, 11, 0.4);
-        color: #fde68a;
+        color: var(--warn-text);
         border-radius: 10px;
         padding: 0.6rem 0.75rem;
         font-size: 0.84rem;
@@ -363,14 +419,14 @@
         gap: 0.2rem;
         text-align: left;
         font-size: 0.75rem;
-        color: #cbd5e1;
+        color: var(--text-soft);
       }
       .legend-item { display: flex; justify-content: space-between; align-items: center; gap: 0.35rem; }
       .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 0.35rem; }
 
       .bars { display: grid; gap: 0.5rem; }
       .bar-row { font-size: 0.8rem; }
-      .bar-track { height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; gap: 2px; margin-top: 0.2rem; }
+      .bar-track { height: 10px; background: var(--surface-3); border-radius: 999px; overflow: hidden; display: flex; gap: 2px; margin-top: 0.2rem; }
       .bar-in { background: var(--green); height: 100%; }
       .bar-ex { background: var(--red); height: 100%; }
 
@@ -417,33 +473,6 @@
             <span class="avatar avatar-nastya">N</span>
             <span class="profile-name">Nastya</span>
           </button>
-        </div>
-      </main>
-
-      <!-- PIN Entry -->
-      <main class="card center hidden" id="view-pin">
-        <div class="pin-header">
-          <span class="avatar" id="pin-avatar">A</span>
-          <h1 id="pin-title" style="font-size:1.35rem;">Anton</h1>
-          <p style="margin-bottom:0;">Enter your 4-digit PIN</p>
-        </div>
-        <div class="pin-dots" id="pin-dots">
-          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
-        </div>
-        <div class="pin-error" id="pin-error"></div>
-        <div class="keypad" id="keypad">
-          <button class="key" type="button" data-digit="1">1</button>
-          <button class="key" type="button" data-digit="2">2</button>
-          <button class="key" type="button" data-digit="3">3</button>
-          <button class="key" type="button" data-digit="4">4</button>
-          <button class="key" type="button" data-digit="5">5</button>
-          <button class="key" type="button" data-digit="6">6</button>
-          <button class="key" type="button" data-digit="7">7</button>
-          <button class="key" type="button" data-digit="8">8</button>
-          <button class="key" type="button" data-digit="9">9</button>
-          <button class="key key-muted" type="button" id="pin-back">Back</button>
-          <button class="key" type="button" data-digit="0">0</button>
-          <button class="key key-muted" type="button" id="pin-clear">Del</button>
         </div>
       </main>
 
@@ -520,19 +549,17 @@
             </div>
           </div>
 
-          <div class="field-grid">
-            <div class="field" style="margin-bottom:0;">
-              <label for="split-mode">Split Mode</label>
-              <select id="split-mode">
-                <option value="proportional">Proportional</option>
-                <option value="percentage">Fixed % of Income</option>
-                <option value="min_offset">Minimum Income Offset</option>
-              </select>
+          <div class="field">
+            <label>Split Mode</label>
+            <div class="segmented" id="split-mode-toggle" role="group" aria-label="Split Mode">
+              <button type="button" class="active" data-mode="proportional">Proportional</button>
+              <button type="button" data-mode="percentage">Fixed %</button>
+              <button type="button" data-mode="min_offset">Min Offset</button>
             </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="doc-date">Document Date</label>
-              <input id="doc-date" type="date" required />
-            </div>
+          </div>
+          <div class="field">
+            <label for="doc-date">Document Date</label>
+            <input id="doc-date" type="date" required />
           </div>
 
           <div class="field hidden" id="pct-field">
@@ -573,6 +600,17 @@
 
         <!-- TAB: SETTINGS -->
         <section id="tab-settings" class="hidden">
+          <h2>Appearance</h2>
+          <div class="field">
+            <label>Theme</label>
+            <div class="segmented" id="theme-toggle" role="group" aria-label="Theme">
+              <button type="button" data-theme="light">Light</button>
+              <button type="button" data-theme="dark">Dark</button>
+              <button type="button" class="active" data-theme="auto">Auto</button>
+            </div>
+          </div>
+
+          <hr class="divider" />
           <h2>Income Categories</h2>
           <div class="cat-chips" id="cats-income"></div>
           <div class="inline-row" style="margin-bottom:1.25rem;">
@@ -608,10 +646,9 @@
 
       const state = {
         user: null,
-        selectedProfile: null,
-        pin: "",
-        isSubmittingPin: false,
         txType: "income",
+        splitMode: "proportional",
+        theme: localStorage.getItem("dumon_theme") || "auto",
         editingId: null,
         transactions: [],
         documents: [],
@@ -623,10 +660,20 @@
       const fmt = (n) => `$${(Number(n) || 0).toFixed(2)}`;
       const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 
+      function applyTheme(theme) {
+        state.theme = ["light", "dark", "auto"].includes(theme) ? theme : "auto";
+        document.documentElement.dataset.theme = state.theme;
+        try { localStorage.setItem("dumon_theme", state.theme); } catch {}
+        document.querySelectorAll("#theme-toggle button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.theme === state.theme);
+        });
+      }
+      applyTheme(state.theme);
+
       function setStatus(msg) { $("status").textContent = msg || ""; }
 
       function showView(name) {
-        ["loading", "profiles", "pin", "app"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== name));
+        ["loading", "profiles", "app"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== name));
       }
 
       function showTab(name) {
@@ -637,48 +684,22 @@
         if (name === "settings") renderCategories();
       }
 
-      function updateDots() {
-        $("pin-dots").querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("filled", i < state.pin.length));
-      }
-
-      function openPinView(userId) {
-        state.selectedProfile = PROFILES[userId];
-        if (!state.selectedProfile) return;
-        state.pin = "";
-        $("pin-error").textContent = "";
-        $("pin-avatar").className = `avatar ${state.selectedProfile.avatarClass}`;
-        $("pin-avatar").textContent = state.selectedProfile.initial;
-        $("pin-title").textContent = state.selectedProfile.label;
-        updateDots();
-        showView("pin");
-      }
-
-      async function submitPin() {
-        if (!state.selectedProfile || state.pin.length !== 4 || state.isSubmittingPin) return;
-        state.isSubmittingPin = true;
+      async function loginAs(userId) {
         try {
           const res = await fetch("/api/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ user: state.selectedProfile.id, pin: state.pin }),
+            body: JSON.stringify({ user: userId }),
           });
           if (res.ok) {
             const data = await res.json();
-            state.pin = "";
             await openApp(data.user);
             return;
           }
           const err = await res.json().catch(() => ({}));
-          $("pin-error").textContent = err.error || "Invalid PIN";
-          $("pin-dots").classList.remove("shake");
-          void $("pin-dots").offsetWidth;
-          $("pin-dots").classList.add("shake");
+          setStatus(`Error: ${err.error || "Login failed"}`);
         } catch {
-          $("pin-error").textContent = "Network error";
-        } finally {
-          state.pin = "";
-          updateDots();
-          state.isSubmittingPin = false;
+          setStatus("Network error");
         }
       }
 
@@ -824,7 +845,7 @@
         const nastyaAdvances = sum((t) => t.type === "advance" && t.user === "nastya");
         const totalExpenses = sum((t) => t.type === "expense");
         const totalIncome = round2(antonIncome + nastyaIncome);
-        const splitMode = $("split-mode").value;
+        const splitMode = state.splitMode;
         const pctRaw = $("split-pct").value.trim();
 
         let antonShare = 0, nastyaShare = 0, effectivePercent = null, warning = null;
@@ -1041,21 +1062,21 @@
       }
 
       // Wire events
-      document.querySelectorAll("[data-user]").forEach((b) => b.onclick = () => openPinView(b.dataset.user));
-      $("keypad").onclick = (e) => {
-        const b = e.target.closest("[data-digit]");
-        if (!b || state.isSubmittingPin || state.pin.length >= 4) return;
-        state.pin += b.dataset.digit;
-        updateDots();
-        if (state.pin.length === 4) submitPin();
-      };
-      $("pin-clear").onclick = () => { state.pin = state.pin.slice(0, -1); updateDots(); };
-      $("pin-back").onclick = () => { state.pin = ""; showView("profiles"); };
+      document.querySelectorAll("[data-user]").forEach((b) => b.onclick = () => loginAs(b.dataset.user));
       $("switch-btn").onclick = async () => { await fetch("/api/logout", { method: "POST" }).catch(() => {}); showView("profiles"); };
       document.querySelectorAll("#nav button").forEach((b) => b.onclick = () => showTab(b.dataset.tab));
       document.querySelectorAll("#type-toggle .type-btn").forEach((b) => b.onclick = () => setTxType(b.dataset.type));
+      document.querySelectorAll("#split-mode-toggle button").forEach((b) => {
+        b.onclick = () => {
+          state.splitMode = b.dataset.mode;
+          document.querySelectorAll("#split-mode-toggle button").forEach((x) => x.classList.toggle("active", x.dataset.mode === state.splitMode));
+          renderSummary();
+        };
+      });
+      document.querySelectorAll("#theme-toggle button").forEach((b) => {
+        b.onclick = () => applyTheme(b.dataset.theme);
+      });
       $("tx-cancel-edit").onclick = cancelEdit;
-      $("split-mode").onchange = renderSummary;
       $("split-pct").oninput = renderSummary;
 
       $("tx-form").onsubmit = async (e) => {
@@ -1096,7 +1117,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               date: $("doc-date").value || today(),
-              splitMode: $("split-mode").value,
+              splitMode: state.splitMode,
               percentage: pct !== "" ? Number(pct) : undefined,
             }),
           });
@@ -1135,13 +1156,6 @@
         const rows = state.transactions.map((t) => [t.id, t.type, t.user || "", t.date, t.amount, `"${(t.category || "").replace(/"/g, '""')}"`, `"${(t.description || "").replace(/"/g, '""')}"`, t.used, t.documentId || ""].join(","));
         downloadFile("dumon-transactions.csv", [header, ...rows].join("\n"), "text/csv");
       };
-
-      document.addEventListener("keydown", (e) => {
-        if ($("view-pin").classList.contains("hidden")) return;
-        if (/^\d$/.test(e.key) && state.pin.length < 4) { state.pin += e.key; updateDots(); if (state.pin.length === 4) submitPin(); }
-        else if (e.key === "Backspace") { state.pin = state.pin.slice(0, -1); updateDots(); }
-        else if (e.key === "Escape") { state.pin = ""; showView("profiles"); }
-      });
 
       (async function init() {
         try {

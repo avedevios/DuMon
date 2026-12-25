@@ -2,7 +2,13 @@
   "name": "dumon",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test:layout": "playwright test"
+  },
   "dependencies": {
     "@upstash/redis": "^1.35.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }
