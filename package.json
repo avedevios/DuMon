@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:layout": "playwright test"
+    "test:layout": "playwright test",
+    "sync:ui": "node scripts/sync-ui.mjs",
+    "postinstall": "node scripts/sync-ui.mjs"
   },
   "dependencies": {
-    "@upstash/redis": "^1.35.0"
+    "@upstash/redis": "^1.35.0",
+    "grechka": "github:avedevios/grechka#v1.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1"

@@ -17,3 +17,8 @@ next-env.d.ts
 .DS_Store
 test-results/
 playwright-report/
+
+# Synced from node_modules/grechka via scripts/sync-ui.mjs
+/css/
+/js/ui/kit/
+/kit.html
