@@ -480,13 +480,13 @@
   <body>
     <div class="shell">
       <!-- Loading -->
-      <main class="card center" id="view-loading">
+      <main class="card cv-card center" id="view-loading">
         <h1>DuMon</h1>
         <p style="margin-bottom:0;">Loading...</p>
       </main>
 
       <!-- Profile Picker -->
-      <main class="card center hidden" id="view-profiles">
+      <main class="card cv-card center hidden" id="view-profiles">
         <h1>Who's using DuMon?</h1>
         <p>Select your profile to continue.</p>
         <div class="profiles">
@@ -502,7 +502,7 @@
       </main>
 
       <!-- Main App -->
-      <main class="card hidden" id="view-app">
+      <main class="card cv-card hidden" id="view-app">
         <div class="app-header">
           <h1 style="margin:0;">DuMon</h1>
           <div class="user-pill">
@@ -592,8 +592,8 @@
             <input id="split-pct" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Auto" />
           </div>
 
-          <div id="split-warning" class="warn-box hidden"></div>
-          <div class="split-box" id="split-box"></div>
+          <div id="split-warning" class="warn-box hidden" role="alert" data-variant="warning"></div>
+          <div class="split-box cv-card" id="split-box"></div>
 
           <div class="charts-grid">
             <div class="chart-card">
@@ -615,12 +615,12 @@
             <h2 style="margin:0;">Monthly Documents</h2>
             <button class="btn-danger hidden" id="rollback-btn" type="button">Rollback Last</button>
           </div>
-          <div id="trend-box" class="split-box">
+          <div id="trend-box" class="split-box cv-card">
             <h3>Monthly Trend</h3>
             <div id="trend-bars" class="bars"></div>
           </div>
           <ul class="list" id="docs-list"></ul>
-          <div id="doc-detail" class="split-box hidden"></div>
+          <div id="doc-detail" class="split-box cv-card hidden"></div>
         </section>
 
         <!-- TAB: SETTINGS -->
