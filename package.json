@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "click": "node scripts/click.mjs",
     "test:layout": "playwright test",
     "sync:ui": "node scripts/sync-ui.mjs",
     "postinstall": "node scripts/sync-ui.mjs"
