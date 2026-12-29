@@ -242,17 +242,13 @@ p { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
   color: var(--muted);
 }
 .amount-input {
-  width: 100%;
-  padding: 0.95rem 1rem 0.95rem 2.6rem;
+  margin-block-start: 0;
+  padding-block: 0.85rem;
+  padding-inline: 2.6rem 1.25rem;
   font-size: 2rem;
   font-weight: 700;
-  border-radius: 14px;
-  border: 1.5px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-.amount-input:focus { outline: none; border-color: var(--primary); }
 
 .field-grid {
   display: grid;
@@ -263,32 +259,18 @@ p { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
   margin-bottom: 0.75rem;
   min-width: 0;
 }
-.field label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
-input, select {
-  width: 100%;
-  min-width: 0;
-  padding: 0.75rem 0.8rem;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 1rem;
-}
-input:focus, select:focus { outline: none; border-color: var(--primary); }
+input, select { min-width: 0; }
 input[type="date"] {
   -webkit-appearance: none;
   appearance: none;
   display: block;
-  width: 100%;
   max-width: 100%;
   min-width: 0;
-  min-height: 2.9rem;
-  line-height: 1.25;
 }
+.inline-row input { margin-block-start: 0; }
 
 .btn-primary {
   width: 100%;
