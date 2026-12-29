@@ -16,8 +16,6 @@
 - Mock DB mode: `MOCK_KV=1 SESSION_SECRET=dev-local-secret-only vercel dev --yes --listen 3000` (in-memory mock data in `api/_kv.js`, skips Upstash Redis; `SESSION_SECRET` is required by `api/_auth.js` for `/api/login`).
 - `npm run sync:ui` (`scripts/sync-ui.mjs`, also runs on `postinstall`): copies `css/tokens.css`, `css/base.css`, `css/utilities.css`, `css/components`, `js/ui/kit`, `kit.html` from `node_modules/grechka`.
 - `npm run test:layout` (`playwright test`): runs `tests/layout.spec.js`.
-- `npm run click` (`scripts/click.mjs`): fast local CDP clicker for active Chrome tab (`localhost:3000`).
-- `scripts/scenario.mjs`: safe UI click scenario (profiles, tabs, modes, themes).
 
 ## File Layout
 ```text
@@ -53,8 +51,6 @@ DuMon/
 │   ├── documents.js      # GET/POST/DELETE (rollback last) /api/documents
 │   └── categories.js     # GET/PUT /api/categories
 ├── scripts/
-│   ├── click.mjs         # Local CDP clicker for Chrome
-│   ├── scenario.mjs      # UI click scenario
 │   └── sync-ui.mjs       # Copies grechka UI kit assets into repo
 ├── tests/
 │   └── layout.spec.js    # Playwright layout tests
