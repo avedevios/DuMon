@@ -27,14 +27,6 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export function verifyPin(userId, pin) {
-  const user = USERS[userId];
-  if (!user) return false;
-  const expected = process.env[user.pinEnv];
-  if (!expected) return false;
-  return safeEqual(pin, expected);
-}
-
 export function parseCookies(header) {
   const cookies = {};
   if (!header) return cookies;

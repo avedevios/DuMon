@@ -4,7 +4,7 @@
 - **Frontend:** Static `index.html` + `styles/app.css` + ES modules in `js/app/` (vanilla HTML/CSS/JS, mobile-first iPhone layout, SVG pie charts, no build step/framework) + `grechka` UI kit (`css/`, `js/ui/kit/`, `kit.html` synced via `scripts/sync-ui.mjs`).
 - **Backend:** Vercel Serverless Functions (`api/*.js`, ESM Node.js). Git auto-deploy disabled in `vercel.json` (`deploymentEnabled: false`).
 - **Database:** Upstash Redis (`@upstash/redis` via `KV_REST_API_URL`/`KV_REST_API_TOKEN`).
-- **Auth:** Profile picker + 4-digit PIN (`api/login.js`, `api/logout.js`, `api/me.js`, HMAC cookie in `api/_auth.js`).
+- **Auth:** Profile picker (`api/login.js`, `api/logout.js`, `api/me.js`, HMAC cookie in `api/_auth.js`).
 - **Tests:** `node:test` unit & API tests (`tests/unit/*.test.js`, `tests/api/*.test.js`) + Playwright E2E/layout tests (`playwright.config.js`, `tests/e2e/*.spec.js`).
 
 ## KV Schema
@@ -46,7 +46,7 @@ DuMon/
 │   │       └── settings.js # Theme switcher, categories, JSON/CSV export
 │   └── ui/kit/           # UI kit ES modules (synced from grechka)
 ├── api/
-│   ├── _auth.js          # PIN & HMAC session cookie helpers
+│   ├── _auth.js          # HMAC session cookie helpers
 │   ├── _kv.js            # Redis client + JSON helpers + computeSplit()
 │   ├── login.js          # POST /api/login
 │   ├── logout.js         # POST /api/logout
