@@ -5,3 +5,4 @@
 3. **Checks:** Run `npm run test:layout` after UI/layout edits.
 4. **Local dev:** Use `MOCK_KV=1 SESSION_SECRET=dev-local-secret-only vercel dev --yes --listen 3000` to test locally without production Redis.
 5. **Deploy:** Git auto-deploy is disabled in `vercel.json`; `git push` does not deploy.
+6. **Scope:** Stay inside `DuMon`; do not inspect other workspace repos (`grechka`, `agents-scaffold`, etc.) unless the task explicitly requires editing or checking them.
