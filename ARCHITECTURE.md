@@ -36,7 +36,12 @@ DuMon/
 │   │   ├── state.js      # Shared state, constants, formatting helpers
 │   │   ├── api.js        # Fetch wrapper and client-side split math
 │   │   ├── charts.js     # SVG pie chart renderer
-│   │   └── main.js       # App bootstrap, rendering, and event wiring
+│   │   ├── main.js       # App bootstrap, auth, and tab routing
+│   │   └── tabs/
+│   │       ├── entry.js    # Entry form, edit/delete, unused list
+│   │       ├── summary.js  # Summary stats, split modes, finalize
+│   │       ├── docs.js     # Monthly docs, trends, detail, rollback
+│   │       └── settings.js # Theme switcher, categories, JSON/CSV export
 │   └── ui/kit/           # UI kit ES modules (synced from grechka)
 ├── api/
 │   ├── _auth.js          # PIN & HMAC session cookie helpers
