@@ -19,6 +19,7 @@
 
 ## Local Dev & Scripts
 - Mock DB mode: `MOCK_KV=1 vercel dev --yes --listen 3000` (in-memory mock data in `api/_kv.js`, skips Upstash Redis).
+- Background dev server (`scripts/dev-server.mjs`, defaults to `MOCK_KV=1` and `PORT=3000`, PID in `.dev-server.pid`, logs in `dev-server.log`): `npm run dev` (start), `npm run dev:stop`, `npm run dev:restart`, `npm run dev:status`, `npm run dev:logs`.
 - `npm run sync:ui` (`scripts/sync-ui.mjs`, also runs on `postinstall`): copies `css/tokens.css`, `css/base.css`, `css/utilities.css`, `css/components`, `js/ui/kit`, `kit.html` from `node_modules/grechka`.
 - `npm test`: runs `test:unit`, `test:api`, and `test:e2e`.
 - `npm run test:unit` (`node --test tests/unit/*.test.js`): split math & auth unit tests.
@@ -60,6 +61,7 @@ DuMon/
 │   ├── documents.js      # GET/POST/DELETE (rollback last) /api/documents
 │   └── categories.js     # GET/PUT /api/categories
 ├── scripts/
+│   ├── dev-server.mjs    # Background local dev server manager (start/stop/restart/status/logs)
 │   └── sync-ui.mjs       # Copies grechka UI kit assets into repo
 ├── tests/
 │   ├── unit/

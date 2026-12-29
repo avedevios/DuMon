@@ -3,6 +3,7 @@ node_modules/
 !.env.example
 .vercel/
 *.log
+.dev-server.pid
 .DS_Store
 test-results/
 playwright-report/
