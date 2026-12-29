@@ -11,6 +11,10 @@
 - `documents`: JSON array of finalized monthly summary documents (`{ id, date, antonIncome, nastyaIncome, antonAdvances, nastyaAdvances, totalExpenses, splitMode, percentage, antonShare, nastyaShare, antonFinalPay, nastyaFinalPay, incomeByCategory, expenseByCategory, transactionIds }`).
 - `categories`: `{ income: string[], expense: string[] }` (defaults: `Salary`/`Other`, `Credit Card`/`Other`).
 
+- `scripts/click.mjs`: fast local CDP clicker for active Chrome tab (`localhost:3000`).
+- `scripts/scenario.mjs`: safe UI click scenario (profiles, tabs, modes, themes).
+- Mock DB mode: `MOCK_KV=1 SESSION_SECRET=dev-local-secret-only vercel dev --yes --listen 3000` (in-memory mock data in `api/_kv.js`, skips Upstash Redis; `SESSION_SECRET` is required by `api/_auth.js` for `/api/login`).
+
 ## File Layout
 ```text
 DuMon/
