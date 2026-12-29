@@ -62,6 +62,16 @@ test.beforeAll(async () => {
       res.writeHead(200, { "Content-Type": "application/json" });
       return res.end(JSON.stringify({ categories: mockCategories }));
     }
+    if (url.endsWith(".css") || url.endsWith(".js")) {
+      const filePath = path.resolve(process.cwd(), "." + url);
+      if (filePath.startsWith(process.cwd() + path.sep) && fs.existsSync(filePath)) {
+        const mime = url.endsWith(".css") ? "text/css; charset=utf-8" : "application/javascript; charset=utf-8";
+        res.writeHead(200, { "Content-Type": mime });
+        return res.end(fs.readFileSync(filePath));
+      }
+      res.writeHead(404);
+      return res.end("Not found");
+    }
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(HTML);
   });
