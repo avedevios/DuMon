@@ -68,6 +68,7 @@ DuMon/
 │       └── app.spec.js   # Playwright end-to-end UI flow tests
 ├── playwright.config.js  # Playwright configuration
 ├── package.json          # `@upstash/redis`, `grechka`, `@playwright/test`
+├── TESTING.md            # Agent testing guide (suites, commands, conventions)
 ├── vercel.json           # Disables Git auto-deploy
 └── .env.local            # Local secrets (gitignored)
 ```
