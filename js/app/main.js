@@ -1,3 +1,4 @@
+import { toast } from "../ui/kit/index.js";
 import { PROFILES, state, $, today } from "./state.js";
 import { api as rawApi } from "./api.js";
 import { initEntry, syncCategorySelect, renderUnused } from "./tabs/entry.js";
@@ -5,25 +6,35 @@ import { initSummary, renderSummary } from "./tabs/summary.js";
 import { initDocs, renderDocs } from "./tabs/docs.js";
 import { initSettings, applyTheme, renderCategories } from "./tabs/settings.js";
 
+const TAB_ORDER = ["entry", "summary", "docs", "settings"];
 const api = (url, opts) => rawApi(url, opts, () => showView("profiles"));
 
 applyTheme(state.theme);
 
-function setStatus(msg) {
+function setStatus(msg, variant) {
   $("status").textContent = msg || "";
+  if (!msg) return;
+  const resolvedVariant = variant || (msg.startsWith("Error:") ? "danger" : undefined);
+  if (resolvedVariant === "danger" || resolvedVariant === "success") {
+    toast(msg, undefined, { variant: resolvedVariant });
+  }
 }
 
 function showView(name) {
-  ["loading", "profiles", "app"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== name));
+  ["loading", "profiles", "app"].forEach((v) => { $(`view-${v}`).hidden = v !== name; });
 }
 
 function showTab(name) {
-  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
-  ["entry", "summary", "docs", "settings"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== name));
+  const idx = TAB_ORDER.indexOf(name);
+  if (idx >= 0) $("app-tabs").activeIndex = idx;
+}
+
+$("app-tabs").addEventListener("cv-tab-change", (e) => {
+  const name = e.detail?.tab?.dataset?.tab;
   if (name === "summary") renderSummary();
   if (name === "docs") renderDocs();
   if (name === "settings") renderCategories();
-}
+});
 
 async function loginAs(userId) {
   try {
@@ -38,9 +49,9 @@ async function loginAs(userId) {
       return;
     }
     const err = await res.json().catch(() => ({}));
-    setStatus(`Error: ${err.error || "Login failed"}`);
+    setStatus(`Error: ${err.error || "Login failed"}`, "danger");
   } catch {
-    setStatus("Network error");
+    setStatus("Error: Network error", "danger");
   }
 }
 
@@ -72,13 +83,12 @@ async function loadAll() {
     renderCategories();
     setStatus(`${state.transactions.filter((t) => !t.used).length} unused entry(s)`);
   } catch (err) {
-    if (err.message !== "Unauthorized") setStatus(`Error: ${err.message}`);
+    if (err.message !== "Unauthorized") setStatus(`Error: ${err.message}`, "danger");
   }
 }
 
 document.querySelectorAll("[data-user]").forEach((b) => { b.onclick = () => loginAs(b.dataset.user); });
 $("switch-btn").onclick = async () => { await fetch("/api/logout", { method: "POST" }).catch(() => {}); showView("profiles"); };
-document.querySelectorAll("#nav button").forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
 
 initEntry({ api, loadAll, setStatus, showTab });
 initSummary({ api, loadAll, setStatus, showTab });

@@ -1,4 +1,4 @@
-import { describe, it, beforeEach, afterEach } from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   COOKIE_NAME,
@@ -8,17 +8,6 @@ import {
   getSessionUser,
 } from "../../api/_auth.js";
 
-const origSecret = process.env.SESSION_SECRET;
-
-beforeEach(() => {
-  process.env.SESSION_SECRET = "unit-test-secret-value";
-});
-
-afterEach(() => {
-  if (origSecret === undefined) delete process.env.SESSION_SECRET;
-  else process.env.SESSION_SECRET = origSecret;
-});
-
 describe("parseCookies", () => {
   it("returns empty object for missing/empty header", () => {
     assert.deepEqual(parseCookies(undefined), {});
@@ -26,10 +15,10 @@ describe("parseCookies", () => {
   });
 
   it("parses multiple cookies and decodes values", () => {
-    const parsed = parseCookies("a=1; dumon_session=anton.abc%2Bdef%3D; malformed; b=hello%20world");
+    const parsed = parseCookies("a=1; dumon_session=anton; malformed; b=hello%20world");
     assert.deepEqual(parsed, {
       a: "1",
-      [COOKIE_NAME]: "anton.abc+def=",
+      [COOKIE_NAME]: "anton",
       b: "hello world",
     });
   });
@@ -40,6 +29,7 @@ describe("session cookies", () => {
     for (const id of ["anton", "nastya"]) {
       const setCookie = createSessionCookie(id);
       const cookiePair = setCookie.split(";")[0];
+      assert.equal(cookiePair, `${COOKIE_NAME}=${id}`);
       assert.ok(setCookie.includes("HttpOnly"));
       assert.ok(setCookie.includes("SameSite=Lax"));
       assert.ok(setCookie.includes("Path=/"));
@@ -49,22 +39,13 @@ describe("session cookies", () => {
     }
   });
 
-  it("rejects tampered signature", () => {
-    const cookiePair = createSessionCookie("anton").split(";")[0];
-    const tampered = cookiePair.replace("anton.", "nastya.");
-    assert.equal(getSessionUser({ headers: { cookie: tampered } }), null);
+  it("returns null for missing cookie", () => {
+    assert.equal(getSessionUser({ headers: {} }), null);
+    assert.equal(getSessionUser({ headers: { cookie: "" } }), null);
   });
 
-  it("rejects unknown user even with valid format", () => {
-    const cookiePair = `${COOKIE_NAME}=ghost.invalidsig`;
-    assert.equal(getSessionUser({ headers: { cookie: cookiePair } }), null);
-  });
-
-  it("returns null when SESSION_SECRET is missing", () => {
-    const cookiePair = createSessionCookie("anton").split(";")[0];
-    delete process.env.SESSION_SECRET;
-    assert.equal(getSessionUser({ headers: { cookie: cookiePair } }), null);
-    assert.throws(() => createSessionCookie("anton"), /Missing SESSION_SECRET/);
+  it("rejects unknown user", () => {
+    assert.equal(getSessionUser({ headers: { cookie: `${COOKIE_NAME}=ghost` } }), null);
   });
 
   it("clears cookie with Max-Age=0", () => {

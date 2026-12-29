@@ -16,11 +16,11 @@
 ## Suites & Conventions
 - **Unit (`tests/unit/*.test.js`, `node:test`):**
   - `split.test.js`: `round2`, `computeSplit` vs `computeClientSplit` parity, edge cases.
-  - `auth.test.js`: `parseCookies`, HMAC session cookie roundtrip/tamper/missing-secret, logout cookie.
+  - `auth.test.js`: `parseCookies`, session cookie roundtrip/missing/unknown, logout cookie.
   - Pure logic only (no network/KV). Client modules imported in Node must guard browser globals (e.g. `window.localStorage`).
 - **API (`tests/api/*.test.js`, `node:test`):**
   - `handlers.test.js`: invokes `api/*.js` handlers directly via a mock `req`/`res` helper.
-  - Sets `MOCK_KV=1` and `SESSION_SECRET="api-test-secret"`; resets `globalThis.__dumonMockKv = undefined` in `beforeEach` for isolation.
+  - Sets `MOCK_KV=1`; resets `globalThis.__dumonMockKv = undefined` in `beforeEach` for isolation.
 - **E2E (`tests/e2e/*.spec.js`, Playwright):**
   - Projects (`playwright.config.js`): `desktop-chromium` (1280×800), `mobile-chromium` (390×844), `mobile-webkit` (iPhone 14).
   - `server.js`: exports `startTestServer()` → `{ baseUrl, reset, close }` (ephemeral port `0`, stateful in-memory `/api/*`, serves static assets). Call `srv.reset()` in `beforeEach`.

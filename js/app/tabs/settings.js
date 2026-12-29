@@ -6,9 +6,8 @@ export function applyTheme(theme) {
   state.theme = ["light", "dark", "auto"].includes(theme) ? theme : "auto";
   document.documentElement.dataset.theme = state.theme;
   try { localStorage.setItem("dumon_theme", state.theme); } catch {}
-  document.querySelectorAll("#theme-toggle button").forEach((b) => {
-    b.classList.toggle("active", b.dataset.theme === state.theme);
-  });
+  const radio = document.querySelector(`#theme-toggle input[value="${state.theme}"]`);
+  if (radio) radio.checked = true;
 }
 
 export function renderCategories() {
@@ -17,10 +16,14 @@ export function renderCategories() {
     wrap.innerHTML = "";
     for (const cat of state.categories[kind]) {
       const chip = document.createElement("span");
-      chip.className = "chip";
+      chip.className = "cv-badge";
+      chip.dataset.variant = "neutral";
       chip.textContent = cat + " ";
       if (state.categories[kind].length > 1) {
         const del = document.createElement("button");
+        del.type = "button";
+        del.className = "chip-del";
+        del.setAttribute("aria-label", `Remove ${cat}`);
         del.textContent = "×";
         del.onclick = () => saveCategories(kind, state.categories[kind].filter((c) => c !== cat));
         chip.appendChild(del);
@@ -42,14 +45,14 @@ async function saveCategories(kind, nextList) {
     renderCategories();
     ctx.syncCategorySelect();
   } catch (err) {
-    ctx.setStatus(`Error: ${err.message}`);
+    ctx.setStatus(`Error: ${err.message}`, "danger");
   }
 }
 
 export function initSettings(deps) {
   ctx = deps;
-  document.querySelectorAll("#theme-toggle button").forEach((b) => {
-    b.onclick = () => applyTheme(b.dataset.theme);
+  document.querySelectorAll('#theme-toggle input[name="theme"]').forEach((r) => {
+    r.onchange = () => { if (r.checked) applyTheme(r.value); };
   });
   $("btn-add-cat-income").onclick = () => {
     const v = $("add-cat-income").value.trim();

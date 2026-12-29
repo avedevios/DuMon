@@ -9,7 +9,6 @@ import categoriesHandler from "../../api/categories.js";
 import { createSessionCookie } from "../../api/_auth.js";
 
 const origMockKv = process.env.MOCK_KV;
-const origSecret = process.env.SESSION_SECRET;
 
 function makeCookie(userId = "anton") {
   return createSessionCookie(userId).split(";")[0];
@@ -47,15 +46,12 @@ async function callHandler(handler, { method = "GET", body, query = {}, cookie }
 
 beforeEach(() => {
   process.env.MOCK_KV = "1";
-  process.env.SESSION_SECRET = "api-test-secret";
   globalThis.__dumonMockKv = undefined;
 });
 
 afterEach(() => {
   if (origMockKv === undefined) delete process.env.MOCK_KV;
   else process.env.MOCK_KV = origMockKv;
-  if (origSecret === undefined) delete process.env.SESSION_SECRET;
-  else process.env.SESSION_SECRET = origSecret;
   globalThis.__dumonMockKv = undefined;
 });
 

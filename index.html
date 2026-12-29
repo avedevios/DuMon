@@ -11,11 +11,9 @@
     <link rel="stylesheet" href="css/components/badge.css" />
     <link rel="stylesheet" href="css/components/button.css" />
     <link rel="stylesheet" href="css/components/card.css" />
-    <link rel="stylesheet" href="css/components/dialog.css" />
     <link rel="stylesheet" href="css/components/form.css" />
     <link rel="stylesheet" href="css/components/list.css" />
     <link rel="stylesheet" href="css/components/segmented.css" />
-    <link rel="stylesheet" href="css/components/table.css" />
     <link rel="stylesheet" href="css/components/tabs.css" />
     <link rel="stylesheet" href="css/components/toast.css" />
     <link rel="stylesheet" href="styles/app.css" />
@@ -23,15 +21,15 @@
   <body>
     <div class="shell">
       <!-- Loading -->
-      <main class="card cv-card center" id="view-loading">
+      <main class="cv-card cv-text-center" id="view-loading">
         <h1>DuMon</h1>
-        <p style="margin-bottom:0;">Loading...</p>
+        <p class="cv-muted cv-mb-0">Loading...</p>
       </main>
 
       <!-- Profile Picker -->
-      <main class="card cv-card center hidden" id="view-profiles">
+      <main class="cv-card cv-text-center" id="view-profiles" hidden>
         <h1>Who's using DuMon?</h1>
-        <p>Select your profile to continue.</p>
+        <p class="cv-muted">Select your profile to continue.</p>
         <div class="profiles">
           <button class="profile-btn" type="button" data-user="anton">
             <span class="avatar avatar-anton">A</span>
@@ -45,163 +43,175 @@
       </main>
 
       <!-- Main App -->
-      <main class="card cv-card hidden" id="view-app">
-        <div class="app-header">
-          <h1 style="margin:0;">DuMon</h1>
+      <main class="cv-card" id="view-app" hidden>
+        <header class="app-header">
+          <h1 class="cv-m-0">DuMon</h1>
           <div class="user-pill">
             <span class="user-dot" id="active-user-dot"></span>
             <span id="active-user-label"></span>
-            <button class="btn-secondary" type="button" id="switch-btn">Switch</button>
+            <button type="button" data-variant="secondary" class="cv-small" id="switch-btn">Switch</button>
           </div>
-        </div>
+        </header>
 
-        <nav class="nav" id="nav">
-          <button type="button" data-tab="entry" class="active">Entry</button>
-          <button type="button" data-tab="summary">Summary</button>
-          <button type="button" data-tab="docs">Docs</button>
-          <button type="button" data-tab="settings">Settings</button>
-        </nav>
-
-        <!-- TAB: ENTRY -->
-        <section id="tab-entry">
-          <div class="type-toggle" id="type-toggle">
-            <button type="button" class="type-btn active-income" data-type="income">Income</button>
-            <button type="button" class="type-btn" data-type="expense">Expense</button>
-            <button type="button" class="type-btn" data-type="advance">Advance</button>
+        <cv-tabs id="app-tabs">
+          <div role="tablist" id="nav" aria-label="Main navigation">
+            <button type="button" role="tab" data-tab="entry" aria-selected="true">Entry</button>
+            <button type="button" role="tab" data-tab="summary" aria-selected="false">Summary</button>
+            <button type="button" role="tab" data-tab="docs" aria-selected="false">Docs</button>
+            <button type="button" role="tab" data-tab="settings" aria-selected="false">Settings</button>
           </div>
 
-          <form id="tx-form">
-            <div class="amount-wrap">
-              <span class="amount-currency">$</span>
-              <input class="amount-input" id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required />
+          <!-- TAB: ENTRY -->
+          <div role="tabpanel" id="tab-entry">
+            <div class="cv-segmented cv-mb-4" data-fill id="type-toggle" role="radiogroup" aria-label="Entry Type">
+              <input type="radio" name="tx-type" id="type-income" value="income" checked />
+              <label for="type-income" data-type="income" data-variant="success">Income</label>
+              <input type="radio" name="tx-type" id="type-expense" value="expense" />
+              <label for="type-expense" data-type="expense" data-variant="danger">Expense</label>
+              <input type="radio" name="tx-type" id="type-advance" value="advance" />
+              <label for="type-advance" data-type="advance" data-variant="warning">Advance</label>
             </div>
-            <div class="field-grid">
-              <div class="field" style="margin-bottom:0;">
-                <label for="tx-date">Date</label>
-                <input id="tx-date" type="date" required />
+
+            <form id="tx-form">
+              <div class="amount-wrap">
+                <span class="amount-currency">$</span>
+                <input class="amount-input" id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required />
               </div>
-              <div class="field" style="margin-bottom:0;" id="category-field">
-                <label for="tx-category">Category</label>
-                <select id="tx-category"></select>
+              <div class="field-grid">
+                <div data-field class="cv-mb-0">
+                  <label for="tx-date">Date</label>
+                  <input id="tx-date" type="date" required />
+                </div>
+                <div data-field class="cv-mb-0" id="category-field">
+                  <label for="tx-category">Category</label>
+                  <select id="tx-category"></select>
+                </div>
+              </div>
+              <div data-field>
+                <label for="tx-desc">Description (optional)</label>
+                <input id="tx-desc" type="text" maxlength="200" placeholder="Notes..." />
+              </div>
+              <div class="inline-row">
+                <button class="cv-grow" id="tx-submit" type="submit">Save Entry</button>
+                <button type="button" data-variant="secondary" id="tx-cancel-edit" hidden>Cancel</button>
+              </div>
+            </form>
+
+            <hr />
+            <h3 class="cv-mt-0 cv-mb-2">Unused Entries</h3>
+            <ul class="list" id="unused-list"></ul>
+          </div>
+
+          <!-- TAB: SUMMARY -->
+          <div role="tabpanel" id="tab-summary" hidden>
+            <div class="stat-grid">
+              <div class="stat">
+                <div class="stat-label">Anton Income</div>
+                <div class="stat-value val-income" id="sum-anton-inc">$0.00</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Nastya Income</div>
+                <div class="stat-value val-income" id="sum-nastya-inc">$0.00</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Expenses</div>
+                <div class="stat-value val-expense" id="sum-expenses">$0.00</div>
               </div>
             </div>
-            <div class="field">
-              <label for="tx-desc">Description (optional)</label>
-              <input id="tx-desc" type="text" maxlength="200" placeholder="Notes..." />
+
+            <div data-field>
+              <label>Split Mode</label>
+              <div class="cv-segmented cv-mt-1" data-fill id="split-mode-toggle" role="radiogroup" aria-label="Split Mode">
+                <input type="radio" name="split-mode" id="mode-proportional" value="proportional" checked />
+                <label for="mode-proportional" data-mode="proportional">Proportional</label>
+                <input type="radio" name="split-mode" id="mode-percentage" value="percentage" />
+                <label for="mode-percentage" data-mode="percentage">Fixed %</label>
+                <input type="radio" name="split-mode" id="mode-min_offset" value="min_offset" />
+                <label for="mode-min_offset" data-mode="min_offset">Min Offset</label>
+              </div>
             </div>
+
+            <div data-field>
+              <label for="doc-date">Document Date</label>
+              <input id="doc-date" type="date" required />
+            </div>
+
+            <div data-field id="pct-field" hidden>
+              <label for="split-pct">Shared Percentage (%) — leave blank for exact auto-calc</label>
+              <input id="split-pct" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Auto" />
+            </div>
+
+            <div id="split-warning" role="alert" data-variant="warning" class="cv-mb-4" hidden></div>
+            <div class="split-box cv-card" id="split-box"></div>
+
+            <div class="charts-grid">
+              <div class="chart-card">
+                <h3 class="cv-text-sm cv-muted cv-mb-2">Expenses by Category</h3>
+                <div id="chart-expenses"></div>
+              </div>
+              <div class="chart-card">
+                <h3 class="cv-text-sm cv-muted cv-mb-2">Income by Category</h3>
+                <div id="chart-income"></div>
+              </div>
+            </div>
+
+            <button class="cv-w-100" id="finalize-btn" type="button">Proceed &amp; Finalize Document</button>
+          </div>
+
+          <!-- TAB: DOCS & ANALYTICS -->
+          <div role="tabpanel" id="tab-docs" hidden>
+            <div class="cv-flex cv-between cv-items-center cv-mb-3">
+              <h2 class="cv-m-0">Monthly Documents</h2>
+              <button type="button" data-variant="danger" class="cv-outline cv-small" id="rollback-btn" hidden>Rollback Last</button>
+            </div>
+            <div id="trend-box" class="split-box cv-card">
+              <h3 class="cv-text-sm cv-muted cv-mb-2">Monthly Trend</h3>
+              <div id="trend-bars" class="bars"></div>
+            </div>
+            <ul class="list" id="docs-list"></ul>
+            <div id="doc-detail" class="split-box cv-card" hidden></div>
+          </div>
+
+          <!-- TAB: SETTINGS -->
+          <div role="tabpanel" id="tab-settings" hidden>
+            <h2 class="cv-mb-2">Appearance</h2>
+            <div data-field>
+              <label>Theme</label>
+              <div class="cv-segmented cv-mt-1" data-fill id="theme-toggle" role="radiogroup" aria-label="Theme">
+                <input type="radio" name="theme" id="theme-light" value="light" />
+                <label for="theme-light" data-theme="light">Light</label>
+                <input type="radio" name="theme" id="theme-dark" value="dark" />
+                <label for="theme-dark" data-theme="dark">Dark</label>
+                <input type="radio" name="theme" id="theme-auto" value="auto" checked />
+                <label for="theme-auto" data-theme="auto">Auto</label>
+              </div>
+            </div>
+
+            <hr />
+            <h2 class="cv-mb-2">Income Categories</h2>
+            <div class="cat-chips" id="cats-income"></div>
+            <div class="cv-input-group cv-mb-4">
+              <input id="add-cat-income" type="text" placeholder="Add income category..." maxlength="60" />
+              <button type="button" data-variant="secondary" id="btn-add-cat-income">Add</button>
+            </div>
+
+            <h2 class="cv-mb-2">Expense Categories</h2>
+            <div class="cat-chips" id="cats-expense"></div>
+            <div class="cv-input-group cv-mb-4">
+              <input id="add-cat-expense" type="text" placeholder="Add expense category..." maxlength="60" />
+              <button type="button" data-variant="secondary" id="btn-add-cat-expense">Add</button>
+            </div>
+
+            <hr />
+            <h2 class="cv-mb-2">Export / Backup</h2>
             <div class="inline-row">
-              <button class="btn-primary" id="tx-submit" type="submit">Save Entry</button>
-              <button class="btn-secondary hidden" id="tx-cancel-edit" type="button">Cancel</button>
-            </div>
-          </form>
-
-          <hr class="divider" />
-          <h3>Unused Entries</h3>
-          <ul class="list" id="unused-list"></ul>
-        </section>
-
-        <!-- TAB: SUMMARY -->
-        <section id="tab-summary" class="hidden">
-          <div class="stat-grid">
-            <div class="stat">
-              <div class="stat-label">Anton Income</div>
-              <div class="stat-value val-income" id="sum-anton-inc">$0.00</div>
-            </div>
-            <div class="stat">
-              <div class="stat-label">Nastya Income</div>
-              <div class="stat-value val-income" id="sum-nastya-inc">$0.00</div>
-            </div>
-            <div class="stat">
-              <div class="stat-label">Expenses</div>
-              <div class="stat-value val-expense" id="sum-expenses">$0.00</div>
+              <button type="button" data-variant="secondary" id="export-json">Export JSON</button>
+              <button type="button" data-variant="secondary" id="export-csv">Export CSV</button>
             </div>
           </div>
+        </cv-tabs>
 
-          <div class="field">
-            <label>Split Mode</label>
-            <div class="segmented" id="split-mode-toggle" role="group" aria-label="Split Mode">
-              <button type="button" class="active" data-mode="proportional">Proportional</button>
-              <button type="button" data-mode="percentage">Fixed %</button>
-              <button type="button" data-mode="min_offset">Min Offset</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="doc-date">Document Date</label>
-            <input id="doc-date" type="date" required />
-          </div>
-
-          <div class="field hidden" id="pct-field">
-            <label for="split-pct">Shared Percentage (%) — leave blank for exact auto-calc</label>
-            <input id="split-pct" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Auto" />
-          </div>
-
-          <div id="split-warning" class="warn-box hidden" role="alert" data-variant="warning"></div>
-          <div class="split-box cv-card" id="split-box"></div>
-
-          <div class="charts-grid">
-            <div class="chart-card">
-              <h3>Expenses by Category</h3>
-              <div id="chart-expenses"></div>
-            </div>
-            <div class="chart-card">
-              <h3>Income by Category</h3>
-              <div id="chart-income"></div>
-            </div>
-          </div>
-
-          <button class="btn-primary" id="finalize-btn" type="button">Proceed &amp; Finalize Document</button>
-        </section>
-
-        <!-- TAB: DOCS & ANALYTICS -->
-        <section id="tab-docs" class="hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-            <h2 style="margin:0;">Monthly Documents</h2>
-            <button class="btn-danger hidden" id="rollback-btn" type="button">Rollback Last</button>
-          </div>
-          <div id="trend-box" class="split-box cv-card">
-            <h3>Monthly Trend</h3>
-            <div id="trend-bars" class="bars"></div>
-          </div>
-          <ul class="list" id="docs-list"></ul>
-          <div id="doc-detail" class="split-box cv-card hidden"></div>
-        </section>
-
-        <!-- TAB: SETTINGS -->
-        <section id="tab-settings" class="hidden">
-          <h2>Appearance</h2>
-          <div class="field">
-            <label>Theme</label>
-            <div class="segmented" id="theme-toggle" role="group" aria-label="Theme">
-              <button type="button" data-theme="light">Light</button>
-              <button type="button" data-theme="dark">Dark</button>
-              <button type="button" class="active" data-theme="auto">Auto</button>
-            </div>
-          </div>
-
-          <hr class="divider" />
-          <h2>Income Categories</h2>
-          <div class="cat-chips" id="cats-income"></div>
-          <div class="inline-row" style="margin-bottom:1.25rem;">
-            <input id="add-cat-income" type="text" placeholder="Add income category..." maxlength="60" />
-            <button class="btn-secondary" type="button" id="btn-add-cat-income">Add</button>
-          </div>
-
-          <h2>Expense Categories</h2>
-          <div class="cat-chips" id="cats-expense"></div>
-          <div class="inline-row" style="margin-bottom:1.25rem;">
-            <input id="add-cat-expense" type="text" placeholder="Add expense category..." maxlength="60" />
-            <button class="btn-secondary" type="button" id="btn-add-cat-expense">Add</button>
-          </div>
-
-          <hr class="divider" />
-          <h2>Export / Backup</h2>
-          <div class="inline-row">
-            <button class="btn-secondary" type="button" id="export-json">Export JSON</button>
-            <button class="btn-secondary" type="button" id="export-csv">Export CSV</button>
-          </div>
-        </section>
-
-        <div class="status" id="status"></div>
+        <div class="cv-text-xs cv-muted cv-mt-2 status" id="status"></div>
       </main>
     </div>
 

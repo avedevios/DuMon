@@ -2,13 +2,17 @@ import { PROFILES, state, $, today, fmt, escapeHtml } from "../state.js";
 
 let ctx = {};
 
+const TYPE_VARIANT = {
+  income: "success",
+  expense: "danger",
+  advance: "warning",
+};
+
 export function setTxType(type) {
   state.txType = type;
-  document.querySelectorAll("#type-toggle .type-btn").forEach((b) => {
-    b.className = "type-btn";
-    if (b.dataset.type === type) b.classList.add(`active-${type}`);
-  });
-  $("category-field").classList.toggle("hidden", type === "advance");
+  const radio = document.querySelector(`#type-toggle input[value="${type}"]`);
+  if (radio) radio.checked = true;
+  $("category-field").hidden = type === "advance";
   syncCategorySelect();
 }
 
@@ -38,9 +42,10 @@ export function renderUnused() {
     li.className = "tx-item";
     const owner = t.type === "expense" ? "Shared" : (PROFILES[t.user]?.label || t.user);
     const colorClass = t.type === "income" ? "val-income" : t.type === "expense" ? "val-expense" : "val-advance";
+    const variant = TYPE_VARIANT[t.type] || "neutral";
     const left = document.createElement("div");
     left.className = "tx-left";
-    left.innerHTML = `<div class="tx-title"><span class="badge">${t.type}</span><span>${escapeHtml(t.category || "")}</span></div>
+    left.innerHTML = `<div class="tx-title"><span class="cv-badge" data-variant="${variant}">${escapeHtml(t.type)}</span><span>${escapeHtml(t.category || "")}</span></div>
       <div class="tx-meta">${escapeHtml(owner)} · ${escapeHtml(t.date)}${t.description ? " · " + escapeHtml(t.description) : ""}</div>`;
     const right = document.createElement("div");
     right.className = "tx-right";
@@ -48,11 +53,15 @@ export function renderUnused() {
     const actions = document.createElement("div");
     actions.className = "tx-actions";
     const editBtn = document.createElement("button");
-    editBtn.className = "btn-secondary";
+    editBtn.type = "button";
+    editBtn.dataset.variant = "secondary";
+    editBtn.className = "cv-small";
     editBtn.textContent = "Edit";
     editBtn.onclick = () => startEdit(t);
     const delBtn = document.createElement("button");
-    delBtn.className = "btn-danger";
+    delBtn.type = "button";
+    delBtn.dataset.variant = "danger";
+    delBtn.className = "cv-outline cv-small";
     delBtn.textContent = "Del";
     delBtn.onclick = () => deleteTx(t.id);
     actions.append(editBtn, delBtn);
@@ -70,7 +79,7 @@ export function startEdit(t) {
   $("tx-desc").value = t.description || "";
   syncCategorySelect(t.category);
   $("tx-submit").textContent = "Update Entry";
-  $("tx-cancel-edit").classList.remove("hidden");
+  $("tx-cancel-edit").hidden = false;
   ctx.showTab("entry");
 }
 
@@ -79,7 +88,7 @@ export function cancelEdit() {
   $("tx-form").reset();
   $("tx-date").value = today();
   $("tx-submit").textContent = "Save Entry";
-  $("tx-cancel-edit").classList.add("hidden");
+  $("tx-cancel-edit").hidden = true;
   setTxType(state.txType);
 }
 
@@ -88,14 +97,14 @@ async function deleteTx(id) {
     await ctx.api(`/api/transactions?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     await ctx.loadAll();
   } catch (err) {
-    ctx.setStatus(`Error: ${err.message}`);
+    ctx.setStatus(`Error: ${err.message}`, "danger");
   }
 }
 
 export function initEntry(deps) {
   ctx = deps;
-  document.querySelectorAll("#type-toggle .type-btn").forEach((b) => {
-    b.onclick = () => setTxType(b.dataset.type);
+  document.querySelectorAll('#type-toggle input[name="tx-type"]').forEach((r) => {
+    r.onchange = () => { if (r.checked) setTxType(r.value); };
   });
   $("tx-cancel-edit").onclick = cancelEdit;
   $("tx-form").onsubmit = async (e) => {
@@ -124,7 +133,7 @@ export function initEntry(deps) {
       cancelEdit();
       await ctx.loadAll();
     } catch (err) {
-      ctx.setStatus(`Error: ${err.message}`);
+      ctx.setStatus(`Error: ${err.message}`, "danger");
     }
   };
 }

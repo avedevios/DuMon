@@ -21,7 +21,7 @@ test("add, edit, and delete transaction", async ({ page }) => {
   await expect(page.locator("#view-app")).toBeVisible();
 
   // Add expense
-  await page.click('#type-toggle button[data-type="expense"]');
+  await page.click('#type-toggle label[data-type="expense"]');
   await page.fill("#tx-amount", "150");
   await page.fill("#tx-date", "2026-12-20");
   await page.selectOption("#tx-category", "Rent");
@@ -51,10 +51,10 @@ test("add, edit, and delete transaction", async ({ page }) => {
 test("finalize month and rollback latest document", async ({ page }) => {
   await page.goto(srv.baseUrl);
   await page.click('[data-user="anton"]');
-  await page.click('#nav button[data-tab="summary"]');
+  await page.click('#nav [role="tab"][data-tab="summary"]');
 
   // Switch split modes and finalize
-  await page.click('#split-mode-toggle button[data-mode="min_offset"]');
+  await page.click('#split-mode-toggle label[data-mode="min_offset"]');
   await page.fill("#doc-date", "2026-12-29");
   await page.click("#finalize-btn");
 
@@ -67,21 +67,21 @@ test("finalize month and rollback latest document", async ({ page }) => {
   await page.click("#rollback-btn");
   await expect(page.locator("#docs-list .tx-item")).toHaveCount(1);
 
-  await page.click('#nav button[data-tab="entry"]');
+  await page.click('#nav [role="tab"][data-tab="entry"]');
   await expect(page.locator("#unused-list .tx-item")).toHaveCount(4);
 });
 
 test("add category in settings", async ({ page }) => {
   await page.goto(srv.baseUrl);
   await page.click('[data-user="anton"]');
-  await page.click('#nav button[data-tab="settings"]');
+  await page.click('#nav [role="tab"][data-tab="settings"]');
 
   await page.fill("#add-cat-expense", "Travel");
   await page.click("#btn-add-cat-expense");
-  await expect(page.locator("#cats-expense .chip", { hasText: "Travel" })).toBeVisible();
+  await expect(page.locator("#cats-expense .cv-badge", { hasText: "Travel" })).toBeVisible();
 
   // Available in Entry form
-  await page.click('#nav button[data-tab="entry"]');
-  await page.click('#type-toggle button[data-type="expense"]');
+  await page.click('#nav [role="tab"][data-tab="entry"]');
+  await page.click('#type-toggle label[data-type="expense"]');
   await expect(page.locator('#tx-category option[value="Travel"]')).toHaveCount(1);
 });

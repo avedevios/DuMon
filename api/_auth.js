@@ -1,5 +1,3 @@
-import crypto from "node:crypto";
-
 export const COOKIE_NAME = "dumon_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
@@ -7,25 +5,6 @@ export const USERS = {
   anton: { id: "anton", label: "Anton" },
   nastya: { id: "nastya", label: "Nastya" },
 };
-
-function getSecret() {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) {
-    throw new Error("Missing SESSION_SECRET environment variable");
-  }
-  return secret;
-}
-
-function sign(payload, secret) {
-  return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
-}
-
-function safeEqual(a, b) {
-  const bufA = Buffer.from(String(a));
-  const bufB = Buffer.from(String(b));
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
 
 export function parseCookies(header) {
   const cookies = {};
@@ -41,29 +20,16 @@ export function parseCookies(header) {
 }
 
 export function getSessionUser(req) {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) return null;
   const cookies = parseCookies(req.headers?.cookie);
-  const token = cookies[COOKIE_NAME];
-  if (!token) return null;
-
-  const dotIdx = token.indexOf(".");
-  if (dotIdx === -1) return null;
-  const payload = token.slice(0, dotIdx);
-  const signature = token.slice(dotIdx + 1);
-  if (!safeEqual(signature, sign(payload, secret))) return null;
-
-  const user = USERS[payload];
+  const user = USERS[cookies[COOKIE_NAME]];
   if (!user) return null;
   return { id: user.id, label: user.label };
 }
 
 export function createSessionCookie(userId) {
-  const secret = getSecret();
-  const token = `${userId}.${sign(userId, secret)}`;
   const secure = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
   const parts = [
-    `${COOKIE_NAME}=${encodeURIComponent(token)}`,
+    `${COOKIE_NAME}=${encodeURIComponent(userId)}`,
     "Path=/",
     "HttpOnly",
     "SameSite=Lax",
