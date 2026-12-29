@@ -5,7 +5,7 @@
 - **Backend:** Vercel Serverless Functions (`api/*.js`, ESM Node.js). Git auto-deploy disabled in `vercel.json` (`deploymentEnabled: false`).
 - **Database:** Upstash Redis (`@upstash/redis` via `KV_REST_API_URL`/`KV_REST_API_TOKEN`).
 - **Auth:** Profile picker + 4-digit PIN (`api/login.js`, `api/logout.js`, `api/me.js`, HMAC cookie in `api/_auth.js`).
-- **Tests:** Playwright layout tests (`playwright.config.js`, `tests/layout.spec.js`).
+- **Tests:** `node:test` unit & API tests (`tests/unit/*.test.js`, `tests/api/*.test.js`) + Playwright E2E/layout tests (`playwright.config.js`, `tests/e2e/*.spec.js`).
 
 ## KV Schema
 - `transactions`: JSON array of `{ id, type: 'income' | 'expense' | 'advance', user, createdBy, date, amount, category, description, used, documentId, createdAt }`.
@@ -15,7 +15,11 @@
 ## Local Dev & Scripts
 - Mock DB mode: `MOCK_KV=1 SESSION_SECRET=dev-local-secret-only vercel dev --yes --listen 3000` (in-memory mock data in `api/_kv.js`, skips Upstash Redis; `SESSION_SECRET` is required by `api/_auth.js` for `/api/login`).
 - `npm run sync:ui` (`scripts/sync-ui.mjs`, also runs on `postinstall`): copies `css/tokens.css`, `css/base.css`, `css/utilities.css`, `css/components`, `js/ui/kit`, `kit.html` from `node_modules/grechka`.
-- `npm run test:layout` (`playwright test`): runs `tests/layout.spec.js`.
+- `npm test`: runs `test:unit`, `test:api`, and `test:e2e`.
+- `npm run test:unit` (`node --test tests/unit/*.test.js`): split math & auth unit tests.
+- `npm run test:api` (`node --test tests/api/*.test.js`): API handler tests using `MOCK_KV=1`.
+- `npm run test:e2e` (`playwright test`): runs `tests/e2e/*.spec.js`.
+- `npm run test:layout` (`playwright test tests/e2e/layout.spec.js`): runs layout checks only.
 
 ## File Layout
 ```text
@@ -53,7 +57,15 @@ DuMon/
 ├── scripts/
 │   └── sync-ui.mjs       # Copies grechka UI kit assets into repo
 ├── tests/
-│   └── layout.spec.js    # Playwright layout tests
+│   ├── unit/
+│   │   ├── split.test.js # Server/client split math & parity tests
+│   │   └── auth.test.js  # Cookie parsing & HMAC session tests
+│   ├── api/
+│   │   └── handlers.test.js # API handler integration tests (MOCK_KV=1)
+│   └── e2e/
+│       ├── server.js     # Stateful in-memory test server helper
+│       ├── layout.spec.js # Playwright layout & overflow tests
+│       └── app.spec.js   # Playwright end-to-end UI flow tests
 ├── playwright.config.js  # Playwright configuration
 ├── package.json          # `@upstash/redis`, `grechka`, `@playwright/test`
 ├── vercel.json           # Disables Git auto-deploy

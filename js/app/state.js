@@ -9,7 +9,7 @@ export const state = {
   user: null,
   txType: "income",
   splitMode: "proportional",
-  theme: localStorage.getItem("dumon_theme") || "auto",
+  theme: (typeof window !== "undefined" && window.localStorage?.getItem?.("dumon_theme")) || "auto",
   editingId: null,
   transactions: [],
   documents: [],

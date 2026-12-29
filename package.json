@@ -3,7 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:layout": "playwright test",
+    "test": "npm run test:unit && npm run test:api && npm run test:e2e",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:api": "node --test tests/api/*.test.js",
+    "test:e2e": "playwright test",
+    "test:layout": "playwright test tests/e2e/layout.spec.js",
     "sync:ui": "node scripts/sync-ui.mjs",
     "postinstall": "node scripts/sync-ui.mjs"
   },
