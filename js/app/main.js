@@ -81,7 +81,7 @@ async function loadAll() {
     renderSummary();
     renderDocs();
     renderCategories();
-    setStatus(`${state.transactions.filter((t) => !t.used).length} unused entry(s)`);
+    setStatus("");
   } catch (err) {
     if (err.message !== "Unauthorized") setStatus(`Error: ${err.message}`, "danger");
   }
