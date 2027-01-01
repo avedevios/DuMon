@@ -4,7 +4,7 @@ export function renderPieChart(container, map) {
   const entries = Object.entries(map || {}).filter(([, v]) => v > 0);
   const total = entries.reduce((a, [, v]) => a + v, 0);
   if (!entries.length || total <= 0) {
-    container.innerHTML = `<p style="margin:0.5rem 0;font-size:0.8rem;">No data</p>`;
+    container.innerHTML = `<p class="cv-mt-2 cv-mb-2 cv-text-xs cv-muted">No data</p>`;
     return;
   }
   let cum = 0;
