@@ -71,6 +71,17 @@ test("layout, PIN-less login, split mode toggle, and theme switcher", async ({ p
   await page.click('[data-user="anton"]');
   await expect(page.locator("#view-app")).toBeVisible();
   await expect(page.locator("#split-mode-toggle")).toBeVisible();
+  const navPos = await page.evaluate(() => {
+    const nav = document.querySelector("#nav");
+    const header = document.querySelector(".app-header");
+    return {
+      position: getComputedStyle(nav).position,
+      navTop: nav.getBoundingClientRect().top,
+      headerBottom: header.getBoundingClientRect().bottom,
+    };
+  });
+  expect(navPos.position).toBe("fixed");
+  expect(navPos.navTop).toBeGreaterThan(navPos.headerBottom);
   await assertNoOverflow(page, `${testInfo.project.name}/summary`);
   await page.click('#split-mode-toggle label[data-mode="percentage"]');
   await expect(page.locator("#pct-field")).toBeVisible();
