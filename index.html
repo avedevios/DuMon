@@ -55,55 +55,14 @@
 
         <cv-tabs id="app-tabs">
           <div role="tablist" id="nav" aria-label="Main navigation">
-            <button type="button" role="tab" data-tab="entry" aria-selected="true">Entry</button>
-            <button type="button" role="tab" data-tab="summary" aria-selected="false">Summary</button>
+            <button type="button" role="tab" data-tab="summary" aria-selected="true">Summary</button>
+            <button type="button" role="tab" data-tab="entry" aria-selected="false">Entry</button>
             <button type="button" role="tab" data-tab="docs" aria-selected="false">Docs</button>
             <button type="button" role="tab" data-tab="settings" aria-selected="false">Settings</button>
           </div>
 
-          <!-- TAB: ENTRY -->
-          <div role="tabpanel" id="tab-entry">
-            <div class="cv-segmented cv-mb-4" data-fill id="type-toggle" role="radiogroup" aria-label="Entry Type">
-              <input type="radio" name="tx-type" id="type-income" value="income" checked />
-              <label for="type-income" data-type="income" data-variant="success">Income</label>
-              <input type="radio" name="tx-type" id="type-expense" value="expense" />
-              <label for="type-expense" data-type="expense" data-variant="danger">Expense</label>
-              <input type="radio" name="tx-type" id="type-advance" value="advance" />
-              <label for="type-advance" data-type="advance" data-variant="warning">Advance</label>
-            </div>
-
-            <form id="tx-form">
-              <div class="amount-wrap">
-                <span class="amount-currency">$</span>
-                <input class="amount-input" id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required />
-              </div>
-              <div class="field-grid">
-                <div data-field class="cv-mb-0">
-                  <label for="tx-date">Date</label>
-                  <input id="tx-date" type="date" required />
-                </div>
-                <div data-field class="cv-mb-0" id="category-field">
-                  <label for="tx-category">Category</label>
-                  <select id="tx-category"></select>
-                </div>
-              </div>
-              <div data-field>
-                <label for="tx-desc">Description (optional)</label>
-                <input id="tx-desc" type="text" maxlength="200" placeholder="Notes..." />
-              </div>
-              <div class="inline-row">
-                <button class="cv-grow" id="tx-submit" type="submit">Save Entry</button>
-                <button type="button" data-variant="secondary" id="tx-cancel-edit" hidden>Cancel</button>
-              </div>
-            </form>
-
-            <hr />
-            <h3 class="cv-mt-0 cv-mb-2">Unused Entries</h3>
-            <ul class="list" id="unused-list"></ul>
-          </div>
-
           <!-- TAB: SUMMARY -->
-          <div role="tabpanel" id="tab-summary" hidden>
+          <div role="tabpanel" id="tab-summary">
             <div class="stat-grid">
               <div class="stat">
                 <div class="stat-label">Anton Income</div>
@@ -156,6 +115,47 @@
             </div>
 
             <button class="cv-w-100" id="finalize-btn" type="button">Proceed &amp; Finalize Document</button>
+          </div>
+
+          <!-- TAB: ENTRY -->
+          <div role="tabpanel" id="tab-entry" hidden>
+            <div class="cv-segmented cv-mb-4" data-fill id="type-toggle" role="radiogroup" aria-label="Entry Type">
+              <input type="radio" name="tx-type" id="type-income" value="income" checked />
+              <label for="type-income" data-type="income" data-variant="success">Income</label>
+              <input type="radio" name="tx-type" id="type-expense" value="expense" />
+              <label for="type-expense" data-type="expense" data-variant="danger">Expense</label>
+              <input type="radio" name="tx-type" id="type-advance" value="advance" />
+              <label for="type-advance" data-type="advance" data-variant="warning">Advance</label>
+            </div>
+
+            <form id="tx-form">
+              <div class="amount-wrap">
+                <span class="amount-currency">$</span>
+                <input class="amount-input" id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required />
+              </div>
+              <div class="field-grid">
+                <div data-field class="cv-mb-0">
+                  <label for="tx-date">Date</label>
+                  <input id="tx-date" type="date" required />
+                </div>
+                <div data-field class="cv-mb-0" id="category-field">
+                  <label for="tx-category">Category</label>
+                  <select id="tx-category"></select>
+                </div>
+              </div>
+              <div data-field>
+                <label for="tx-desc">Description (optional)</label>
+                <input id="tx-desc" type="text" maxlength="200" placeholder="Notes..." />
+              </div>
+              <div class="inline-row">
+                <button class="cv-grow" id="tx-submit" type="submit">Save Entry</button>
+                <button type="button" data-variant="secondary" id="tx-cancel-edit" hidden>Cancel</button>
+              </div>
+            </form>
+
+            <hr />
+            <h3 class="cv-mt-0 cv-mb-2">Unused Entries</h3>
+            <ul class="list" id="unused-list"></ul>
           </div>
 
           <!-- TAB: DOCS & ANALYTICS -->

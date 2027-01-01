@@ -6,7 +6,7 @@ import { initSummary, renderSummary } from "./tabs/summary.js";
 import { initDocs, renderDocs } from "./tabs/docs.js";
 import { initSettings, applyTheme, renderCategories } from "./tabs/settings.js";
 
-const TAB_ORDER = ["entry", "summary", "docs", "settings"];
+const TAB_ORDER = ["summary", "entry", "docs", "settings"];
 const api = (url, opts) => rawApi(url, opts, () => showView("profiles"));
 
 applyTheme(state.theme);

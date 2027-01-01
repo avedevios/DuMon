@@ -67,18 +67,19 @@ test("layout, PIN-less login, split mode toggle, and theme switcher", async ({ p
   await expect(page.locator("#view-profiles")).toBeVisible();
   await assertNoOverflow(page, `${testInfo.project.name}/profiles`);
 
-  // Direct login without PIN
+  // Direct login without PIN lands on Summary tab
   await page.click('[data-user="anton"]');
   await expect(page.locator("#view-app")).toBeVisible();
-  await assertNoOverflow(page, `${testInfo.project.name}/entry`);
-
-  // Summary tab & split mode segmented control
-  await page.click('#nav [role="tab"][data-tab="summary"]');
   await expect(page.locator("#split-mode-toggle")).toBeVisible();
   await assertNoOverflow(page, `${testInfo.project.name}/summary`);
   await page.click('#split-mode-toggle label[data-mode="percentage"]');
   await expect(page.locator("#pct-field")).toBeVisible();
   await assertNoOverflow(page, `${testInfo.project.name}/summary-percentage`);
+
+  // Entry tab
+  await page.click('#nav [role="tab"][data-tab="entry"]');
+  await expect(page.locator("#tx-form")).toBeVisible();
+  await assertNoOverflow(page, `${testInfo.project.name}/entry`);
 
   // Docs tab
   await page.click('#nav [role="tab"][data-tab="docs"]');

@@ -19,6 +19,7 @@ test("add, edit, and delete transaction", async ({ page }) => {
   await page.goto(srv.baseUrl);
   await page.click('[data-user="anton"]');
   await expect(page.locator("#view-app")).toBeVisible();
+  await page.click('#nav [role="tab"][data-tab="entry"]');
 
   // Add expense
   await page.click('#type-toggle label[data-type="expense"]');
@@ -51,7 +52,7 @@ test("add, edit, and delete transaction", async ({ page }) => {
 test("finalize month and rollback latest document", async ({ page }) => {
   await page.goto(srv.baseUrl);
   await page.click('[data-user="anton"]');
-  await page.click('#nav [role="tab"][data-tab="summary"]');
+  await expect(page.locator("#split-mode-toggle")).toBeVisible();
 
   // Switch split modes and finalize
   await page.click('#split-mode-toggle label[data-mode="min_offset"]');
