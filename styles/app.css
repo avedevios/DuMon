@@ -417,7 +417,7 @@ input[type="date"] {
   color: var(--foreground);
 }
 
-.status { min-height: 1.1rem; }
+.status:empty { display: none; }
 
 @media (max-width: 440px) {
   .charts-grid { grid-template-columns: 1fr; }
