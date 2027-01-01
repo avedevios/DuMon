@@ -56,31 +56,12 @@ body {
 .split-dock #split-mode-toggle {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1);
+  padding: 0;
 }
 
 .split-dock #split-mode-toggle > label {
   min-height: 2.75rem;
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  margin-inline-start: 0;
-  border-radius: var(--radius-button);
-  background-color: transparent;
-  color: var(--muted-foreground);
-}
-
-.split-dock #split-mode-toggle > label:hover {
-  background-color: transparent;
-  color: var(--foreground);
-}
-
-.split-dock #split-mode-toggle > input:checked + label {
-  background-color: light-dark(var(--background), #3d3d3d);
-  color: var(--foreground);
-  border-color: transparent;
-  box-shadow:
-    0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3)),
-    0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+  padding-inline: var(--space-2);
 }
 
 .cv-segmented {
