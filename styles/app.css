@@ -35,6 +35,28 @@ body {
   padding-top: 0;
 }
 
+#tab-summary {
+  padding-bottom: 4.5rem;
+}
+
+.split-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--space-3) + 3.4rem + var(--space-2) + env(safe-area-inset-bottom));
+  width: min(560px, calc(100% - 2 * var(--space-3)));
+  z-index: 20;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  padding: var(--space-1);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.split-dock .cv-segmented > label {
+  min-height: 2.25rem;
+}
+
 .cv-segmented {
   width: 100%;
 }
@@ -44,6 +66,37 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   padding-inline: var(--space-2);
+}
+
+.split-pct-label {
+  gap: 2px;
+}
+
+.split-pct-input {
+  width: 3.4em;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: var(--radius-small, 4px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+  -moz-appearance: textfield;
+}
+
+.split-pct-input::-webkit-outer-spin-button,
+.split-pct-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.split-pct-input:focus {
+  outline: none;
+  background: rgb(255 255 255 / 0.18);
 }
 
 /* Header */

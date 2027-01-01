@@ -40,10 +40,10 @@ async function assertNoOverflow(page, label) {
         if (r.left < cardRect.left - 2) {
           problems.push(`Overflow left: <${el.tagName.toLowerCase()} id="${el.id}" class="${el.className}"> left=${r.left.toFixed(1)} < card.left=${cardRect.left.toFixed(1)}`);
         }
-        if ((el.tagName === "INPUT" || el.tagName === "SELECT") && r.width < 80) {
+        if (!el.classList.contains("split-pct-input") && (el.tagName === "INPUT" || el.tagName === "SELECT") && r.width < 80) {
           problems.push(`Too narrow control: <${el.tagName.toLowerCase()} id="${el.id}"> width=${r.width.toFixed(1)}`);
         }
-        if (el.tagName === "INPUT" || el.tagName === "SELECT") {
+        if (!el.classList.contains("split-pct-input") && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
           const parent = el.closest("[data-field]");
           if (parent) {
             const pr = parent.getBoundingClientRect();
@@ -71,25 +71,44 @@ test("layout, PIN-less login, split mode toggle, and theme switcher", async ({ p
   await page.click('[data-user="anton"]');
   await expect(page.locator("#view-app")).toBeVisible();
   await expect(page.locator("#split-mode-toggle")).toBeVisible();
-  const navPos = await page.evaluate(() => {
+  const dockPos = await page.evaluate(() => {
     const nav = document.querySelector("#nav");
+    const splitDock = document.querySelector("#split-dock");
     const header = document.querySelector(".app-header");
     return {
-      position: getComputedStyle(nav).position,
+      navPosition: getComputedStyle(nav).position,
       navTop: nav.getBoundingClientRect().top,
+      splitPosition: getComputedStyle(splitDock).position,
+      splitTop: splitDock.getBoundingClientRect().top,
+      splitBottom: splitDock.getBoundingClientRect().bottom,
       headerBottom: header.getBoundingClientRect().bottom,
     };
   });
-  expect(navPos.position).toBe("fixed");
-  expect(navPos.navTop).toBeGreaterThan(navPos.headerBottom);
+  expect(dockPos.navPosition).toBe("fixed");
+  expect(dockPos.navTop).toBeGreaterThan(dockPos.headerBottom);
+  expect(dockPos.splitPosition).toBe("fixed");
+  expect(dockPos.splitTop).toBeGreaterThan(dockPos.headerBottom);
+  expect(dockPos.splitBottom).toBeLessThanOrEqual(dockPos.navTop);
   await assertNoOverflow(page, `${testInfo.project.name}/summary`);
-  await page.click('#split-mode-toggle label[data-mode="percentage"]');
-  await expect(page.locator("#pct-field")).toBeVisible();
+  const pctInput = page.locator("#split-pct");
+  await expect(pctInput).toBeVisible();
+  await expect(pctInput).toHaveValue("15");
+  await pctInput.fill("30");
+  await expect(page.locator("#mode-percentage")).toBeChecked();
+  await expect(page.locator("#split-box")).toContainText("30%");
   await assertNoOverflow(page, `${testInfo.project.name}/summary-percentage`);
+
+  await page.reload();
+  await expect(page.locator("#split-pct")).toHaveValue("30");
+
+  await page.click('#split-mode-toggle label[data-mode="equal"]');
+  await expect(page.locator("#mode-equal")).toBeChecked();
+  await assertNoOverflow(page, `${testInfo.project.name}/summary-equal`);
 
   // Entry tab
   await page.click('#nav [role="tab"][data-tab="entry"]');
   await expect(page.locator("#tx-form")).toBeVisible();
+  await expect(page.locator("#split-dock")).toBeHidden();
   await assertNoOverflow(page, `${testInfo.project.name}/entry`);
 
   // Docs tab

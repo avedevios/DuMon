@@ -78,26 +78,25 @@
               </div>
             </div>
 
-            <div data-field>
-              <label>Split Mode</label>
-              <div class="cv-segmented cv-mt-1" data-fill id="split-mode-toggle" role="radiogroup" aria-label="Split Mode">
+            <div class="split-dock" id="split-dock">
+              <div class="cv-segmented" data-fill id="split-mode-toggle" role="radiogroup" aria-label="Split Mode">
                 <input type="radio" name="split-mode" id="mode-proportional" value="proportional" checked />
                 <label for="mode-proportional" data-mode="proportional">Proportional</label>
                 <input type="radio" name="split-mode" id="mode-percentage" value="percentage" />
-                <label for="mode-percentage" data-mode="percentage">Fixed %</label>
+                <label for="mode-percentage" data-mode="percentage" class="split-pct-label">
+                  <input id="split-pct" class="split-pct-input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Auto" aria-label="Fixed percentage" />
+                  <span>%</span>
+                </label>
                 <input type="radio" name="split-mode" id="mode-min_offset" value="min_offset" />
                 <label for="mode-min_offset" data-mode="min_offset">Min Offset</label>
+                <input type="radio" name="split-mode" id="mode-equal" value="equal" />
+                <label for="mode-equal" data-mode="equal">Equal</label>
               </div>
             </div>
 
             <div data-field>
               <label for="doc-date">Document Date</label>
               <input id="doc-date" type="date" required />
-            </div>
-
-            <div data-field id="pct-field" hidden>
-              <label for="split-pct">Shared Percentage (%) — leave blank for exact auto-calc</label>
-              <input id="split-pct" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Auto" />
             </div>
 
             <div id="split-warning" role="alert" data-variant="warning" class="cv-mb-4" hidden></div>
